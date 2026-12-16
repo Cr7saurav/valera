@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #050a08;
+  --bg-card: #0a1411;
+  --bg-elevated: #101e19;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --accent-gold: #d9b664;
+  --accent-emerald: #10b981;
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg-primary: #f5f8f6;
+  --bg-card: #ffffff;
+  --bg-elevated: #eef4f1;
+  --border-subtle: rgba(11, 23, 19, 0.12);
+  --accent-gold: #9a7016;
+  --accent-emerald: #047857;
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: var(--bg-primary);
+  color: #f4f7f5;
+  font-family: var(--font-sans), Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html[data-theme="light"] body {
+  background-color: #f5f8f6;
+  color: #0b1713;
+}
+
+.font-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Institutional surface card */
+.valera-surface {
+  background: linear-gradient(180deg, rgba(16, 30, 25, 0.78) 0%, rgba(10, 20, 17, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="light"] .valera-surface {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(11, 23, 19, 0.11);
+  box-shadow: 0 16px 40px rgba(11, 23, 19, 0.08);
+  backdrop-filter: blur(16px);
+}
+
+/* Global Light Mode high-contrast mappings */
+html[data-theme="light"] .bg-\[\#050A08\],
+html[data-theme="light"] .bg-\[\#050A08\]\/95,
+html[data-theme="light"] .bg-\[\#050A08\]\/85,
+html[data-theme="light"] .bg-\[\#050A08\]\/80,
+html[data-theme="light"] .bg-\[\#050A08\]\/75,
+html[data-theme="light"] .bg-\[\#050A08\]\/72,
+html[data-theme="light"] .bg-\[\#060C0A\],
+html[data-theme="light"] .bg-\[\#060D0A\],
+html[data-theme="light"] .bg-\[\#070D0B\],
+html[data-theme="light"] .bg-\[\#070D0B\]\/90,
+html[data-theme="light"] .bg-\[\#070F0C\]\/90,
+html[data-theme="light"] .bg-\[\#091310\] {
+  background-color: rgba(242, 246, 244, 0.95) !important;
+}
+
+html[data-theme="light"] .bg-\[\#0A1411\],
+html[data-theme="light"] .bg-\[\#0A1411\]\/95,
+html[data-theme="light"] .bg-\[\#0A1411\]\/90,
+html[data-theme="light"] .bg-\[\#0D1714\] {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+html[data-theme="light"] .text-white {
+  color: #0b1713 !important;
+}
+
+html[data-theme="light"] .text-zinc-100,
+html[data-theme="light"] .text-zinc-200 {
+  color: #162822 !important;
+}
+
+html[data-theme="light"] .text-zinc-300 {
+  color: #243932 !important;
+}
+
+html[data-theme="light"] .text-zinc-400 {
+  color: #485b54 !important;
+}
+
+html[data-theme="light"] .text-zinc-500 {
+  color: #5a6f67 !important;
+}
+
+html[data-theme="light"] .text-emerald-400,
+html[data-theme="light"] .text-emerald-300,
+html[data-theme="light"] .text-emerald-200 {
+  color: #047857 !important;
+}
+
+html[data-theme="light"] .text-\[\#E6CA82\],
+html[data-theme="light"] .text-\[\#D9B664\],
+html[data-theme="light"] .text-amber-300,
+html[data-theme="light"] .text-amber-200 {
+  color: #92660d !important;
+}
+
+html[data-theme="light"] .border-white\/10,
+html[data-theme="light"] .border-white\/15,
+html[data-theme="light"] .border-white\/5,
+html[data-theme="light"] .border-white\/\[0\.09\],
+html[data-theme="light"] .border-white\/\[0\.08\],
+html[data-theme="light"] .border-white\/\[0\.07\],
+html[data-theme="light"] .border-white\/\[0\.06\] {
+  border-color: rgba(11, 23, 19, 0.12) !important;
+}
+
+html[data-theme="light"] .divide-white\/5 > :not(:last-child) {
+  border-color: rgba(11, 23, 19, 0.08) !important;
+}
+
+html[data-theme="light"] .bg-white\/10 {
+  background-color: rgba(11, 23, 19, 0.1) !important;
+}
+
+html[data-theme="light"] .bg-white\/5,
+html[data-theme="light"] .bg-white\/\[0\.03\] {
+  background-color: rgba(11, 23, 19, 0.04) !important;
+}
+
+html[data-theme="light"] .hover\:text-white:hover {
+  color: #0b1713 !important;
+}
+
+html[data-theme="light"] .hover\:bg-white\/5:hover,
+html[data-theme="light"] .hover\:bg-white\/\[0\.02\]:hover {
+  background-color: rgba(11, 23, 19, 0.05) !important;
+}
+
+/* Clean print layout for Deal Room Investment Memo */
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0b1713 !important;
+  }
+}
+
+/* Keep crisp white text inside dark photo overlays & dark buttons even in Light Mode */
+html[data-theme="light"] .media-overlay .text-white,
+html[data-theme="light"] .media-overlay .text-zinc-200,
+html[data-theme="light"] .media-overlay .text-zinc-300,
+html[data-theme="light"] .on-photo .text-white,
+html[data-theme="light"] .on-photo .text-zinc-200 {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .media-overlay .text-emerald-300 {
+  color: #6ee7b7 !important;
+}
+
+html[data-theme="light"] .media-overlay .text-\[\#E6CA82\] {
+  color: #f6e3af !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #234137;
+  border-radius: 999px;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #b7c9c1;
+}
+
+/* Leaflet overrides for Valera institutional aesthetic */
+.leaflet-container {
+  isolation: isolate;
+  z-index: 1;
+  background: #07100d !important;
+  background-image:
+    linear-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.06) 1px, transparent 1px) !important;
+  background-size: 40px 40px !important;
+  font-family: inherit !important;
+}
+
+.valera-dark-map .leaflet-tile-pane {
+  filter: invert(96%) hue-rotate(172deg) brightness(86%) contrast(94%) saturate(65%);
+}
+
+.leaflet-control-zoom a {
+  background-color: rgba(10, 20, 17, 0.92) !important;
+  color: #e5e7eb !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.valera-popup .leaflet-popup-content-wrapper {
+  background: #0a1411 !important;
+  color: #f4f7f5 !important;
+  border: 1px solid rgba(217, 182, 100, 0.4) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.75) !important;
+  padding: 0 !important;
+}
+
+.valera-popup .leaflet-popup-content {
+  margin: 0 !important;
+  width: 284px !important;
+}
+
+.valera-popup .leaflet-popup-tip {
+  background: #0a1411 !important;
+  border: 1px solid rgba(217, 182, 100, 0.35) !important;
+}
+
+.valera-popup .leaflet-popup-close-button {
+  color: #d1d5db !important;
+  background: rgba(5, 10, 8, 0.65) !important;
+  border-radius: 999px !important;
+  width: 22px !important;
+  height: 22px !important;
+  line-height: 20px !important;
+  top: 8px !important;
+  right: 8px !important;
+}

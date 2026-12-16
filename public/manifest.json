@@ -1,0 +1,16 @@
+{
+  "name": "Valera — Real Estate Wealth & Asset Management",
+  "short_name": "Valera",
+  "description": "Invest in curated Residential, Plot, Agriculture Land, Commercial, and Warehouse real estate with live geospatial maps and ROI modeling.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070D0B",
+  "theme_color": "#070D0B",
+  "icons": [
+    {
+      "src": "/images/valera-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
