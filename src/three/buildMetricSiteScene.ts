@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import type { PropertyDigitalTwinRecord, TwinStructureSpec } from '@/lib/project3dRecords';
-import { buildStreetscapeDetails, createFacadeMullionTexture } from '@/three/buildStreetscapeDetails';
+import {
+  buildStreetscapeDetails,
+  createFacadeEmissiveTexture,
+  createFacadeMullionTexture,
+} from '@/three/buildStreetscapeDetails';
 
 export interface MetricFloorEntry {
   structureId: string;
@@ -270,11 +274,16 @@ export function buildMetricSiteScene(
   parcelMesh.receiveShadow = enableShadows;
   siteRoot.add(parcelMesh);
 
-  // Lazy-created curtain-wall mullion texture shared across high-rise & commercial towers
+  // Lazy-created curtain-wall mullion & warm window-emissive textures shared across towers
   let sharedMullionTex: THREE.CanvasTexture | null = null;
+  let sharedEmissiveTex: THREE.CanvasTexture | null = null;
   const getFacadeMullionTex = (): THREE.CanvasTexture => {
     if (!sharedMullionTex) sharedMullionTex = createFacadeMullionTexture();
     return sharedMullionTex;
+  };
+  const getFacadeEmissiveTex = (): THREE.CanvasTexture => {
+    if (!sharedEmissiveTex) sharedEmissiveTex = createFacadeEmissiveTexture();
+    return sharedEmissiveTex;
   };
 
   // Clean subtle champagne gold / limestone boundary curb around verified parcel
@@ -561,10 +570,15 @@ export function buildMetricSiteScene(
     } else if (spec.kind === 'warehouse-bay' || spec.kind === 'commercial-block') {
       const totalH = spec.floors * spec.floorHeightM;
       const col = spec.kind === 'warehouse-bay' ? '#3B424D' : '#263442';
-      const mullionMap = spec.kind === 'commercial-block' ? getFacadeMullionTex() : null;
+      const isComm = spec.kind === 'commercial-block';
+      const mullionMap = isComm ? getFacadeMullionTex() : null;
+      const commEmissiveMap = isComm ? getFacadeEmissiveTex() : null;
       const mat = new THREE.MeshStandardMaterial({
         color: col,
         map: mullionMap,
+        emissiveMap: commEmissiveMap,
+        emissive: new THREE.Color(isComm ? '#FFD185' : '#000000'),
+        emissiveIntensity: isComm ? 0.1 : 0,
         roughness: 0.36,
         metalness: 0.5,
       });
@@ -590,7 +604,8 @@ export function buildMetricSiteScene(
           mesh,
           outlineMesh: outline,
           baseColor: col,
-          baseEmissive: '#000000',
+          baseEmissive: isComm ? '#FFD185' : '#000000',
+          windowGlowMat: isComm ? mat : undefined,
         });
       }
     } else {
@@ -626,6 +641,8 @@ export function buildMetricSiteScene(
         const fy = podiumH + (f - 0.5) * spec.floorHeightM;
         const floorMat = glassRecessMat.clone();
         floorMat.map = getFacadeMullionTex();
+        floorMat.emissiveMap = getFacadeEmissiveTex();
+        floorMat.emissive.set('#FFD185');
         floorMat.needsUpdate = true;
         const floorMesh = new THREE.Mesh(
           new THREE.BoxGeometry(w - 0.6, spec.floorHeightM * 0.72, d - 0.4),
@@ -713,7 +730,16 @@ export function buildMetricSiteScene(
   const streetscape = buildStreetscapeDetails(record, { enableShadows });
   siteRoot.add(streetscape.group);
 
+  let currentGlow = 0.04;
+  let selectedStructRef: string | null = null;
+  let selectedFloorRef = -1;
+
+  const restingWindowGlow = (floorNumber: number) =>
+    0.05 + currentGlow * (1.25 + (floorNumber % 3) * 0.22);
+
   const highlightSelection = (structureId: string | null, floorNumber: number) => {
+    selectedStructRef = structureId;
+    selectedFloorRef = floorNumber;
     entries.forEach((e) => {
       const mat = e.mesh.material as THREE.MeshStandardMaterial;
       const outlineMat = e.outlineMesh.material as THREE.LineBasicMaterial;
@@ -723,17 +749,17 @@ export function buildMetricSiteScene(
       if (isSelected) {
         mat.color.set('#E6CA82');
         mat.emissive.set('#D6B47C');
-        mat.emissiveIntensity = 0.65;
+        mat.emissiveIntensity = 0.85;
         outlineMat.opacity = 0.95;
       } else if (isSameStructure) {
         mat.color.set('#6D7E87');
         mat.emissive.set(e.baseEmissive);
-        mat.emissiveIntensity = 0.35;
+        mat.emissiveIntensity = Math.max(0.35, restingWindowGlow(e.floorNumber));
         outlineMat.opacity = 0.25;
       } else {
         mat.color.set(e.baseColor);
         mat.emissive.set(e.baseEmissive);
-        mat.emissiveIntensity = e.windowGlowMat ? 0.22 : 0;
+        mat.emissiveIntensity = e.windowGlowMat ? restingWindowGlow(e.floorNumber) : 0;
         outlineMat.opacity = e.outlineMesh.parent && e.structureId.startsWith('P') ? 0.25 : 0;
       }
     });
@@ -742,9 +768,20 @@ export function buildMetricSiteScene(
   const setTimeOfDay = (tRaw: number) => {
     const t = THREE.MathUtils.clamp(tRaw, 0, 1);
     const glow = THREE.MathUtils.clamp((t - 0.18) / 0.82, 0, 1);
-    glassRecessMat.emissiveIntensity = 0.04 + glow * 0.55;
-    poolWaterMat.emissiveIntensity = 0.08 + glow * 0.34;
+    currentGlow = glow;
+    glassRecessMat.emissiveIntensity = 0.05 + glow * 1.45;
+    poolWaterMat.emissiveIntensity = 0.1 + glow * 0.65;
     lawnMat.color.copy(new THREE.Color('#3C6639')).lerp(new THREE.Color('#1B301C'), glow);
+    entries.forEach((e) => {
+      if (!e.windowGlowMat) return;
+      const isSelected =
+        Boolean(selectedStructRef) &&
+        e.structureId === selectedStructRef &&
+        e.floorNumber === selectedFloorRef;
+      if (!isSelected) {
+        e.windowGlowMat.emissiveIntensity = restingWindowGlow(e.floorNumber);
+      }
+    });
     streetscape.setTimeOfDay(tRaw);
   };
 
@@ -757,6 +794,7 @@ export function buildMetricSiteScene(
     stoneTex.dispose();
     waterRippleTex.dispose();
     if (sharedMullionTex) sharedMullionTex.dispose();
+    if (sharedEmissiveTex) sharedEmissiveTex.dispose();
     streetscape.dispose();
     outlineGeomCache.forEach((g) => g.dispose());
     siteRoot.traverse((obj) => {

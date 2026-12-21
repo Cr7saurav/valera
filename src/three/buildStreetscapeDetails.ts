@@ -70,6 +70,39 @@ function makeSandstonePaverTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+export function createFacadeEmissiveTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, 512, 128);
+
+    // Deterministic mix of warm glowing apartment rooms (~72%) and dark bedrooms (~28%)
+    for (let x = 0; x < 512; x += 32) {
+      const idx = x / 32;
+      const hash = Math.sin((idx + 1) * 47.3) * 43758.54;
+      const rnd = hash - Math.floor(hash);
+      if (rnd > 0.28) {
+        const grad = ctx.createLinearGradient(0, 14, 0, 112);
+        grad.addColorStop(0, rnd > 0.7 ? '#FFF0C2' : '#FFE09B');
+        grad.addColorStop(0.65, '#F5BC62');
+        grad.addColorStop(1, '#B87A35');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x + 4, 16, 24, 94);
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(3, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 export function createFacadeMullionTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 512;
@@ -159,6 +192,13 @@ export function buildStreetscapeDetails(
     emissiveIntensity: 0.25,
     roughness: 0.2,
   });
+  const lobbyGlowMat = new THREE.MeshStandardMaterial({
+    color: '#F7E2B8',
+    emissive: '#FFC96B',
+    emissiveIntensity: 0.18,
+    roughness: 0.22,
+  });
+  const gatePointLights: THREE.PointLight[] = [];
   const redBarrierMat = new THREE.MeshStandardMaterial({
     color: '#C83E3B',
     roughness: 0.45,
@@ -258,6 +298,13 @@ export function buildStreetscapeDetails(
     soffitLight.position.set(0, pylonH - 1.02, 0);
     gateGrp.add(beam, trim, soffitLight);
 
+    if (isPrimary) {
+      const gateGlow = new THREE.PointLight('#FFCC75', 0, 52, 1.45);
+      gateGlow.position.set(0, pylonH - 1.4, 0);
+      gateGrp.add(gateGlow);
+      gatePointLights.push(gateGlow);
+    }
+
     // Central Guardhouse Island + Boom Barriers
     const median = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 6.2), darkStoneTrimMat);
     median.position.set(0, 0.2, 0);
@@ -340,6 +387,10 @@ export function buildStreetscapeDetails(
     });
   }
   group.add(boulevardGroup);
+  const blvdGlow = new THREE.PointLight('#FFCE7A', 0, 68, 1.45);
+  blvdGlow.position.set(primaryGateX * 0.35, 7.5, primaryGateZ * 0.35);
+  group.add(blvdGlow);
+  gatePointLights.push(blvdGlow);
 
   // Cross-avenue for Township grids & wide campuses
   const crossW = (maxX - minX) * 0.78;
@@ -380,12 +431,14 @@ export function buildStreetscapeDetails(
       slab.position.set(0, 4.15, spec.depthM * 0.5 + 1.8);
       const trim = new THREE.Mesh(new THREE.BoxGeometry(spec.widthM * 0.55, 0.12, 3.9), goldAccentMat);
       trim.position.set(0, 4.34, spec.depthM * 0.5 + 1.8);
+      const vestibule = new THREE.Mesh(new THREE.BoxGeometry(spec.widthM * 0.42, 3.4, 0.6), lobbyGlowMat);
+      vestibule.position.set(0, 1.8, spec.depthM * 0.5 + 0.1);
       [-spec.widthM * 0.22, spec.widthM * 0.22].forEach((cx) => {
         const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 4.1, 8), wallPlasterMat);
         col.position.set(cx, 2.05, spec.depthM * 0.5 + 3.1);
         portico.add(col);
       });
-      portico.add(slab, trim);
+      portico.add(slab, trim, vestibule);
       group.add(portico);
     }
   });
@@ -393,7 +446,11 @@ export function buildStreetscapeDetails(
   const setTimeOfDay = (tRaw: number) => {
     const t = THREE.MathUtils.clamp(tRaw, 0, 1);
     const glow = THREE.MathUtils.clamp((t - 0.18) / 0.82, 0, 1);
-    lampHeadMat.emissiveIntensity = 0.2 + glow * 1.9;
+    lampHeadMat.emissiveIntensity = 0.25 + glow * 3.0;
+    lobbyGlowMat.emissiveIntensity = 0.15 + glow * 1.8;
+    gatePointLights.forEach((pt) => {
+      pt.intensity = glow * 4.2;
+    });
   };
 
   const dispose = () => {

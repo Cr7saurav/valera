@@ -226,12 +226,37 @@ export function buildAerialOverviewScene(
 
   // Render 3D Neighbouring Societies, Expressways, Metro Viaducts & Transit Beacons around parcel
   const surroundingGroup = new THREE.Group();
+  const socCanvas = document.createElement('canvas');
+  socCanvas.width = 128;
+  socCanvas.height = 128;
+  const sCtx = socCanvas.getContext('2d');
+  if (sCtx) {
+    sCtx.fillStyle = '#000000';
+    sCtx.fillRect(0, 0, 128, 128);
+    for (let y = 8; y < 120; y += 16) {
+      for (let x = 8; x < 120; x += 16) {
+        const seed = Math.sin(x * 13.7 + y * 29.1) * 43758.5;
+        if (seed - Math.floor(seed) > 0.35) {
+          sCtx.fillStyle = '#FFD788';
+          sCtx.fillRect(x, y, 10, 9);
+        }
+      }
+    }
+  }
+  const societyNightTex = new THREE.CanvasTexture(socCanvas);
+  societyNightTex.wrapS = THREE.RepeatWrapping;
+  societyNightTex.wrapT = THREE.RepeatWrapping;
+  societyNightTex.colorSpace = THREE.SRGBColorSpace;
+
   const societyMat = new THREE.MeshStandardMaterial({
     color: 0xc2b9a7,
+    emissive: new THREE.Color(0xffca75),
+    emissiveMap: societyNightTex,
+    emissiveIntensity: 0.02,
     roughness: 0.78,
     metalness: 0.08,
     transparent: true,
-    opacity: 0.82,
+    opacity: 0.86,
   });
   const socGeo1 = new THREE.BoxGeometry(22, 34, 16);
   const socGeo2 = new THREE.BoxGeometry(18, 26, 18);
@@ -254,6 +279,7 @@ export function buildAerialOverviewScene(
   const golfFlagMat = new THREE.MeshStandardMaterial({ color: 0xdf5332, emissive: 0x4d1408, roughness: 0.4 });
 
   extraDisposables.push(
+    societyNightTex,
     societyMat,
     socGeo1,
     socGeo2,
@@ -355,6 +381,8 @@ export function buildAerialOverviewScene(
 
   const setTimeOfDay = (t: number) => {
     siteBundle.setTimeOfDay(t);
+    const glow = THREE.MathUtils.clamp((t - 0.25) / 0.75, 0, 1);
+    societyMat.emissiveIntensity = 0.02 + glow * 1.1;
 
     // Day (0.0 - 0.45) -> Dusk (0.45 - 0.72) -> Night (0.72 - 1.0)
     const isNight = t > 0.72;
