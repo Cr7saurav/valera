@@ -117,6 +117,50 @@ html[data-theme="dark"] .lr-surface {
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
 }
 
+/* Deep Forest Green & Champagne Gold Dark Mode harmony for editorial & finder pages */
+html[data-theme="dark"] .bg-\[\#F7F3EA\] {
+  background-color: #101c16 !important;
+}
+html[data-theme="dark"] .bg-\[\#FCFAF6\],
+html[data-theme="dark"] .bg-\[\#FCFAF6\]\/96,
+html[data-theme="dark"] .bg-\[\#FFFFFF\] {
+  background-color: #172820 !important;
+}
+html[data-theme="dark"] .bg-\[\#EFE8DA\],
+html[data-theme="dark"] .bg-\[\#EFE8DA\]\/60 {
+  background-color: #1e3329 !important;
+}
+html[data-theme="dark"] .text-\[\#172820\],
+html[data-theme="dark"] .text-\[\#172820\]\/85 {
+  color: #f7f3ea !important;
+}
+html[data-theme="dark"] .text-\[\#36453D\],
+html[data-theme="dark"] .text-\[\#4C5851\] {
+  color: #d4cec2 !important;
+}
+html[data-theme="dark"] .text-\[\#745834\] {
+  color: #e2c188 !important;
+}
+html[data-theme="dark"] .border-\[\#172820\]\/10,
+html[data-theme="dark"] .border-\[\#172820\]\/12,
+html[data-theme="dark"] .border-\[\#172820\]\/14,
+html[data-theme="dark"] .border-\[\#172820\]\/15,
+html[data-theme="dark"] .border-\[\#172820\]\/18,
+html[data-theme="dark"] .border-\[\#172820\]\/20 {
+  border-color: rgba(197, 163, 115, 0.24) !important;
+}
+html[data-theme="dark"] .lr-ink-btn {
+  background-color: #c5a373 !important;
+  color: #101c16 !important;
+  border-color: #c5a373 !important;
+}
+html[data-theme="dark"] .lr-ink-btn:hover {
+  background-color: #e2c188 !important;
+}
+html[data-theme="dark"] .bg-\[\#172820\] {
+  background-color: #213a2e;
+}
+
 /* Light-first compatibility rules for secondary analytical routes */
 html[data-theme="light"] .bg-\[\#15121A\],
 html[data-theme="light"] .bg-\[\#15121A\]\/80,

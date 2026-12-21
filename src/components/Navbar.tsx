@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { LogIn, LogOut, ShieldCheck, User as UserIcon } from "lucide-react";
 import type { User } from "@/lib/types";
 import { AuthModal } from "./AuthModal";
+import { ThemeToggleButton } from "./ThemeToggleButton";
 import { BrandLogo } from "./ValeraLogo";
 
 const PRIMARY_LINKS = [
@@ -57,7 +58,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-[1100] border-b border-[#172820]/12 bg-[#FCFAF6]/96 backdrop-blur-md">
+      <header className="sticky top-0 z-[1100] border-b border-[#172820]/12 bg-[#FCFAF6]/96 backdrop-blur-md [[data-theme=dark]_&]:border-[#C5A373]/22 [[data-theme=dark]_&]:bg-[#101C16]/95">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[76px] sm:px-6">
           <Link href="/" className="flex min-w-0 shrink items-center" aria-label="The House of Luxmi & Raadha Home">
             <BrandLogo size={36} subtitle="Land. Love. Legacy. • Munger Origin" />
@@ -119,6 +120,7 @@ export function Navbar() {
 
             {user ? (
               <div className="flex items-center gap-1.5">
+                <ThemeToggleButton />
                 <Link
                   href={
                     user.role === "crm"
@@ -146,12 +148,7 @@ export function Navbar() {
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <Link
-                  href="/portals"
-                  className="hidden min-h-[38px] items-center rounded-full border border-[#947347]/40 bg-[#F7F3EA] px-3 py-1.5 text-xs font-semibold text-[#172820] hover:border-[#172820] sm:inline-flex"
-                >
-                  4 Portals
-                </Link>
+                <ThemeToggleButton />
                 <button
                   type="button"
                   onClick={() => setAuthOpen(true)}

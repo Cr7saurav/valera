@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, MapPin } from "lucide-react";
 import { formatInrCompact } from "@/lib/format";
+import { resolveMediaCaption } from "@/lib/mediaManifest";
 import { matchesDestination, type DestinationRecord } from "@/lib/placeTaxonomy";
 import type { Property } from "@/lib/types";
 import { VisitOrInterestForm } from "./VisitOrInterestForm";
@@ -190,53 +192,70 @@ export function HomeLandFinder({
         <div className="mt-7">
           {displayed.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-3">
-              {displayed.map((p) => (
-                <article
-                  key={p.id}
-                  className="flex flex-col justify-between rounded-xl border border-[#172820]/14 bg-[#F7F3EA] p-5"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#4C5851]">
-                      <span>{p.assetClass}</span>
-                      <span>Checked {p.checkedDate || "2026-12-19"}</span>
-                    </div>
-                    <h3 className="font-display mt-2 text-xl font-semibold leading-snug text-[#172820]">
-                      {p.title}
-                    </h3>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-[#4C5851]">
-                      <MapPin className="h-3.5 w-3.5 text-[#947347]" />
-                      {p.microMarket} · {p.city}
-                    </p>
-                    <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#172820]/10 pt-3">
-                      <div>
-                        <p className="text-[11px] text-[#4C5851]">Entry ticket</p>
-                        <p className="num-tabular text-sm font-semibold text-[#172820]">
-                          {formatInrCompact(p.minInvestmentInr)}
+              {displayed.map((p) => {
+                const media = resolveMediaCaption(p.imageUrl, p.title);
+                return (
+                  <article
+                    key={p.id}
+                    className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#172820]/14 bg-[#F7F3EA]"
+                  >
+                    <div>
+                      <div className="relative h-44 w-full bg-[#EFE8DA]">
+                        <Image
+                          src={p.imageUrl || "/images/luxmi-raadha-land-aerial.jpg"}
+                          alt={media.caption}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover"
+                        />
+                        <span className="absolute bottom-2 left-2 rounded-full bg-[#101C16]/85 px-2.5 py-0.5 text-[10px] font-medium text-[#FCFAF6]">
+                          {media.scopeLabel}
+                        </span>
+                      </div>
+                      <div className="p-5 pb-0">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#4C5851]">
+                          <span>{p.assetClass}</span>
+                          <span>Checked {p.checkedDate || "2026-12-19"}</span>
+                        </div>
+                        <h3 className="font-display mt-2 text-xl font-semibold leading-snug text-[#172820]">
+                          {p.title}
+                        </h3>
+                        <p className="mt-1 flex items-center gap-1 text-xs text-[#4C5851]">
+                          <MapPin className="h-3.5 w-3.5 text-[#947347]" />
+                          {p.microMarket} · {p.city}
                         </p>
-                      </div>
-                      <div>
-                        <p className="text-[11px] text-[#4C5851]">Size / Unit</p>
-                        <p className="text-xs font-medium text-[#172820]">{p.areaDisplay}</p>
+                        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#172820]/10 pt-3">
+                          <div>
+                            <p className="text-[11px] text-[#4C5851]">Entry ticket</p>
+                            <p className="num-tabular text-sm font-semibold text-[#172820]">
+                              {formatInrCompact(p.minInvestmentInr)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[11px] text-[#4C5851]">Size / Unit</p>
+                            <p className="text-xs font-medium text-[#172820]">{p.areaDisplay}</p>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#172820]/10 pt-3.5">
-                    <Link
-                      href={`/property/${p.slug}`}
-                      className="lr-ink-btn inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg px-3 text-xs font-semibold"
-                    >
-                      View land
-                    </Link>
-                    <Link
-                      href={`/roi?slug=${encodeURIComponent(p.slug)}`}
-                      className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#172820]/20 bg-[#FCFAF6] px-3 text-xs font-semibold text-[#172820] hover:border-[#947347]"
-                    >
-                      Check ROI
-                    </Link>
-                  </div>
-                </article>
-              ))}
+                    <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#172820]/10 p-5 pt-3.5">
+                      <Link
+                        href={`/property/${p.slug}`}
+                        className="lr-ink-btn inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg px-3 text-xs font-semibold"
+                      >
+                        View land &amp; 3D
+                      </Link>
+                      <Link
+                        href={`/roi?slug=${encodeURIComponent(p.slug)}`}
+                        className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#172820]/20 bg-[#FCFAF6] px-3 text-xs font-semibold text-[#172820] hover:border-[#947347]"
+                      >
+                        Check ROI
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <div className="rounded-xl border border-[#172820]/15 bg-[#F7F3EA] p-6">
