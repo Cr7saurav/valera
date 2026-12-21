@@ -197,6 +197,37 @@ export default async function DestinationPage({
               ))}
             </div>
           </div>
+
+          {(research.lifeAndBuyerProfile || research.disadvantagesAndExitRisks) && (
+            <div className="grid gap-6 md:grid-cols-2">
+              {research.lifeAndBuyerProfile && (
+                <div className="rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#17634B]">
+                    Lifestyle &amp; Suitability
+                  </p>
+                  <h3 className="font-display mt-1 text-2xl font-semibold text-[#172820]">
+                    Daily life &amp; who {canonical.name} fits best
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#36453D]">
+                    {research.lifeAndBuyerProfile}
+                  </p>
+                </div>
+              )}
+              {research.disadvantagesAndExitRisks && (
+                <div className="rounded-2xl border border-[#9B2C2C]/30 bg-[#EFE8DA] p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9B2C2C]">
+                    Honest Trade-Offs &amp; Risks
+                  </p>
+                  <h3 className="font-display mt-1 text-2xl font-semibold text-[#172820]">
+                    Disadvantages &amp; what could slow an exit
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#36453D]">
+                    {research.disadvantagesAndExitRisks}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
 

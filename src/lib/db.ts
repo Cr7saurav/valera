@@ -2806,11 +2806,11 @@ function seedDatabase(db: DatabaseSync) {
   }
 
   // Primary HOLR investor credential (mirrors sample portfolio cleanly)
-  const holrInvestor = db
+  let holrInvestor = db
     .prepare("SELECT id FROM users WHERE email = ?")
     .get("investor@theholr.in") as { id: number } | undefined;
   if (!holrInvestor) {
-    db.prepare(
+    const resHolr = db.prepare(
       "INSERT OR IGNORE INTO users (name, email, phone, city, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)"
     ).run(
       "Aarav Mehta (Investor Demo)",
@@ -2820,62 +2820,66 @@ function seedDatabase(db: DatabaseSync) {
       hashPassword("HolrInvestor@2026"),
       "investor"
     );
+    holrInvestor = { id: Number(resHolr.lastInsertRowid) };
   }
 
-  const invCount = db
-    .prepare("SELECT COUNT(*) as cnt FROM investments WHERE user_id = ?")
-    .get(demoUser.id) as { cnt: number } | undefined;
+  for (const targetInvestor of [demoUser, holrInvestor]) {
+    if (!targetInvestor?.id) continue;
+    const invCount = db
+      .prepare("SELECT COUNT(*) as cnt FROM investments WHERE user_id = ?")
+      .get(targetInvestor.id) as { cnt: number } | undefined;
 
-  if (!invCount || invCount.cnt === 0) {
-    const p1 = db
-      .prepare("SELECT * FROM properties WHERE slug = ?")
-      .get("sector-144-noida-expressway-commercial") as
-      | Record<string, unknown>
-      | undefined;
-    const p2 = db
-      .prepare("SELECT * FROM properties WHERE slug = ?")
-      .get("maxpine-skyline-aero-homes-jattari-jewar") as
-      | Record<string, unknown>
-      | undefined;
-    const p3 = db
-      .prepare("SELECT * FROM properties WHERE slug = ?")
-      .get("godrej-nest-sector-150-noida") as
-      | Record<string, unknown>
-      | undefined;
+    if (!invCount || invCount.cnt === 0) {
+      const p1 = db
+        .prepare("SELECT * FROM properties WHERE slug = ?")
+        .get("sector-144-noida-expressway-commercial") as
+        | Record<string, unknown>
+        | undefined;
+      const p2 = db
+        .prepare("SELECT * FROM properties WHERE slug = ?")
+        .get("maxpine-skyline-aero-homes-jattari-jewar") as
+        | Record<string, unknown>
+        | undefined;
+      const p3 = db
+        .prepare("SELECT * FROM properties WHERE slug = ?")
+        .get("godrej-nest-sector-150-noida") as
+        | Record<string, unknown>
+        | undefined;
 
-    if (p1 && p2) {
-      const p1Amount = Math.max(4_500_000, Number(p1.min_investment_inr));
-      const p2Amount = Math.max(4_500_000, Number(p2.min_investment_inr));
-      const proj1 = calculateRoiProjection({
-        principal: p1Amount,
-        years: 5,
-        rentalYieldPct: Number(p1.rental_yield_pct),
-        appreciationPct: Number(p1.appreciation_pct),
-        reinvestYield: true,
-      });
-      const proj2 = calculateRoiProjection({
-        principal: p2Amount,
-        years: 4,
-        rentalYieldPct: Number(p2.rental_yield_pct),
-        appreciationPct: Number(p2.appreciation_pct),
-        reinvestYield: true,
-      });
+      if (p1 && p2) {
+        const p1Amount = Math.max(4_500_000, Number(p1.min_investment_inr));
+        const p2Amount = Math.max(4_500_000, Number(p2.min_investment_inr));
+        const proj1 = calculateRoiProjection({
+          principal: p1Amount,
+          years: 5,
+          rentalYieldPct: Number(p1.rental_yield_pct),
+          appreciationPct: Number(p1.appreciation_pct),
+          reinvestYield: true,
+        });
+        const proj2 = calculateRoiProjection({
+          principal: p2Amount,
+          years: 4,
+          rentalYieldPct: Number(p2.rental_yield_pct),
+          appreciationPct: Number(p2.appreciation_pct),
+          reinvestYield: true,
+        });
 
-      db.prepare(
-        `INSERT INTO investments (user_id, property_id, amount_inr, holding_years, reinvest_yield, projected_value_inr, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
-      ).run(demoUser.id, Number(p1.id), p1Amount, 5, 1, proj1.finalTotalWealth, "Active");
+        db.prepare(
+          `INSERT INTO investments (user_id, property_id, amount_inr, holding_years, reinvest_yield, projected_value_inr, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
+        ).run(targetInvestor.id, Number(p1.id), p1Amount, 5, 1, proj1.finalTotalWealth, "Active");
 
-      db.prepare(
-        `INSERT INTO investments (user_id, property_id, amount_inr, holding_years, reinvest_yield, projected_value_inr, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
-      ).run(demoUser.id, Number(p2.id), p2Amount, 4, 1, proj2.finalTotalWealth, "Active");
-    }
+        db.prepare(
+          `INSERT INTO investments (user_id, property_id, amount_inr, holding_years, reinvest_yield, projected_value_inr, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
+        ).run(targetInvestor.id, Number(p2.id), p2Amount, 4, 1, proj2.finalTotalWealth, "Active");
+      }
 
-    if (p3) {
-      db.prepare(
-        "INSERT OR IGNORE INTO watchlist (user_id, property_id) VALUES (?, ?)"
-      ).run(demoUser.id, Number(p3.id));
+      if (p3) {
+        db.prepare(
+          "INSERT OR IGNORE INTO watchlist (user_id, property_id) VALUES (?, ?)"
+        ).run(targetInvestor.id, Number(p3.id));
+      }
     }
   }
 

@@ -45,6 +45,22 @@ export default function PortfolioPage() {
   const [editYears, setEditYears] = useState<number>(5);
   const [editReinvest, setEditReinvest] = useState<boolean>(true);
   const [savingEdit, setSavingEdit] = useState<boolean>(false);
+  const [savedOnboarding, setSavedOnboarding] = useState<{
+    goal?: string;
+    totalBudgetInr?: number;
+    immediateCapitalInr?: number;
+    holdingYears?: number;
+    residencyStatus?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("holr_onboarding_prefs_v1");
+      if (raw) setSavedOnboarding(JSON.parse(raw));
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -241,6 +257,37 @@ export default function PortfolioPage() {
           <ArrowUpRight className="h-4 w-4" />
         </Link>
       </div>
+
+      {/* Saved Personalized Match Blueprint (from Find My Match onboarding) */}
+      {savedOnboarding && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#947347]/40 bg-[#EFE8DA] p-4 text-xs">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#745834]">
+              Your Saved Match Blueprint
+            </span>
+            <p className="mt-1 font-medium text-[#172820]">
+              Goal: <strong className="capitalize">{(savedOnboarding.goal || "wealth").replace("-", " ")}</strong> · Budget:{" "}
+              <strong>{formatInrCompact(savedOnboarding.totalBudgetInr || 0)}</strong> · Horizon:{" "}
+              <strong>{savedOnboarding.holdingYears || 5} yrs</strong> · Eligibility:{" "}
+              <strong className="uppercase">{(savedOnboarding.residencyStatus || "resident-indian").replace("-", " ")}</strong>
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/find-my-match"
+              className="lr-ink-btn rounded-lg px-3.5 py-2 text-xs font-semibold"
+            >
+              View Recommended Parcels
+            </Link>
+            <Link
+              href="/compare"
+              className="rounded-lg border border-[#172820]/20 bg-[#FCFAF6] px-3.5 py-2 text-xs font-semibold text-[#172820]"
+            >
+              Compare Matrix
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Portfolio KPI Cards */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

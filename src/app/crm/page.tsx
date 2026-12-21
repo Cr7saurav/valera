@@ -30,6 +30,7 @@ export default function CrmPortalPage() {
   const [authError, setAuthError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [viewMode, setViewMode] = useState<"list" | "kanban">("list");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
 
@@ -100,6 +101,31 @@ export default function CrmPortalPage() {
         .includes(q);
     });
   }, [leads, search, statusFilter]);
+
+  const duplicateKeys = useMemo(() => {
+    const seen = new Map<string, number>();
+    for (const l of leads) {
+      const k = (l.email || l.phone || "").trim().toLowerCase();
+      if (k) seen.set(k, (seen.get(k) || 0) + 1);
+    }
+    return seen;
+  }, [leads]);
+
+  const crmMetrics = useMemo(() => {
+    const total = leads.length;
+    const visitStageCount = leads.filter(
+      (l) => l.status === "Scheduled" || l.status === "Site Visit Done" || l.status === "Negotiation" || l.status === "Closed"
+    ).length;
+    const closedCount = leads.filter((l) => l.status === "Closed").length;
+    const avgScore =
+      total > 0 ? Math.round(leads.reduce((acc, l) => acc + (l.leadScore || 75), 0) / total) : 0;
+    return {
+      total,
+      visitRatePct: total > 0 ? Math.round((visitStageCount / total) * 100) : 0,
+      closedCount,
+      avgScore,
+    };
+  }, [leads]);
 
   function exportCsv() {
     const rows = [
@@ -217,8 +243,44 @@ export default function CrmPortalPage() {
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="mt-6 flex flex-wrap gap-3">
+      {/* Live CRM Pipeline KPIs (Actual SQLite Records Only) */}
+      <div className="mt-5 grid gap-3 sm:grid-cols-4">
+        <div className="rounded-xl border border-[#172820]/14 bg-[#FCFAF6] p-4">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4C5851]">
+            Total Enquiries
+          </div>
+          <div className="num-tabular font-display mt-1 text-2xl font-semibold text-[#172820]">
+            {crmMetrics.total}
+          </div>
+        </div>
+        <div className="rounded-xl border border-[#172820]/14 bg-[#FCFAF6] p-4">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4C5851]">
+            Visit / Negotiation Progression
+          </div>
+          <div className="num-tabular font-display mt-1 text-2xl font-semibold text-[#17634B]">
+            {crmMetrics.visitRatePct}%
+          </div>
+        </div>
+        <div className="rounded-xl border border-[#172820]/14 bg-[#FCFAF6] p-4">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4C5851]">
+            Closed / Won
+          </div>
+          <div className="num-tabular font-display mt-1 text-2xl font-semibold text-[#172820]">
+            {crmMetrics.closedCount}
+          </div>
+        </div>
+        <div className="rounded-xl border border-[#172820]/14 bg-[#FCFAF6] p-4">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#4C5851]">
+            Avg Buyer Intent Score
+          </div>
+          <div className="num-tabular font-display mt-1 text-2xl font-semibold text-[#745834]">
+            {crmMetrics.avgScore}/100
+          </div>
+        </div>
+      </div>
+
+      {/* Filters & List/Kanban View Toggle */}
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[240px]">
           <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-[#4C5851]" />
           <input
@@ -241,11 +303,83 @@ export default function CrmPortalPage() {
             </option>
           ))}
         </select>
+        <div className="inline-flex rounded-lg border border-[#172820]/18 bg-[#F7F3EA] p-1 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            className={`rounded-md px-3 py-1.5 ${viewMode === "list" ? "bg-[#172820] !text-[#FCFAF6]" : "text-[#172820]"}`}
+          >
+            List View
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("kanban")}
+            className={`rounded-md px-3 py-1.5 ${viewMode === "kanban" ? "bg-[#172820] !text-[#FCFAF6]" : "text-[#172820]"}`}
+          >
+            Kanban Board
+          </button>
+        </div>
       </div>
 
-      {/* Leads List */}
-      <div className="mt-6 space-y-4">
-        {filtered.map((lead) => (
+      {viewMode === "kanban" ? (
+        <div className="mt-6 grid gap-3 overflow-x-auto pb-4 lg:grid-cols-6">
+          {LEAD_STATUSES.map((stage) => {
+            const colLeads = filtered.filter((l) => l.status === stage);
+            return (
+              <div
+                key={stage}
+                className="min-w-[210px] rounded-2xl border border-[#172820]/14 bg-[#F7F3EA] p-3"
+              >
+                <div className="mb-3 flex items-center justify-between border-b border-[#172820]/10 pb-2 text-xs font-semibold text-[#172820]">
+                  <span>{stage}</span>
+                  <span className="rounded-full bg-[#FCFAF6] px-2 py-0.5 text-[10px]">
+                    {colLeads.length}
+                  </span>
+                </div>
+                <div className="space-y-2.5">
+                  {colLeads.map((lead) => {
+                    const dupKey = (lead.email || lead.phone || "").trim().toLowerCase();
+                    const isDup = dupKey && (duplicateKeys.get(dupKey) || 0) > 1;
+                    return (
+                      <div key={lead.id} className="rounded-xl border border-[#172820]/12 bg-[#FCFAF6] p-3 text-xs">
+                        <div className="font-semibold text-[#172820]">{lead.name}</div>
+                        <div className="mt-0.5 truncate text-[10.5px] text-[#4C5851]">
+                          {lead.propertyTitle || lead.destinationSlug || "General"}
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between text-[10px]">
+                          <span className="font-semibold text-[#745834]">Score {lead.leadScore || 75}</span>
+                          {isDup && (
+                            <span className="rounded bg-[#8C5A10]/15 px-1.5 py-0.5 text-[#8C5A10]">
+                              Repeat Contact
+                            </span>
+                          )}
+                        </div>
+                        <select
+                          aria-label={`Move ${lead.name} stage`}
+                          value={lead.status}
+                          onChange={(e) => updateLead(lead.id, { status: e.target.value })}
+                          className="mt-2 w-full rounded-md border border-[#172820]/18 bg-white px-2 py-1 text-[10.5px] font-medium text-[#172820]"
+                        >
+                          {LEAD_STATUSES.map((s) => (
+                            <option key={s} value={s}>
+                              Move: {s}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-6 space-y-4">
+        {filtered.map((lead) => {
+          const dupKey = (lead.email || lead.phone || "").trim().toLowerCase();
+          const isDup = dupKey && (duplicateKeys.get(dupKey) || 0) > 1;
+          return (
           <div key={lead.id} className="rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -257,6 +391,11 @@ export default function CrmPortalPage() {
                   <span className="rounded-full border border-[#172820]/15 px-2.5 py-0.5 text-[10px] font-medium text-[#4C5851]">
                     {lead.intentType === "destination_interest" ? "Destination Alert" : "Visit Request"}
                   </span>
+                  {isDup && (
+                    <span className="rounded-full bg-[#8C5A10]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#8C5A10]">
+                      Repeat Contact Detected
+                    </span>
+                  )}
                 </div>
                 <div className="mt-1 flex flex-wrap gap-4 text-xs text-[#4C5851]">
                   {lead.phone && (
@@ -345,8 +484,10 @@ export default function CrmPortalPage() {
               )}
             </div>
           </div>
-        ))}
-      </div>
+          );
+        })}
+        </div>
+      )}
     </div>
   );
 }

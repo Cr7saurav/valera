@@ -366,6 +366,8 @@ export interface DestinationResearchProfile {
   governmentPlanningUpdates: { title: string; status: string; detail: string }[];
   priceTrendSummary: string;
   localUnitsAndRegistryNote: string;
+  lifeAndBuyerProfile?: string;
+  disadvantagesAndExitRisks?: string;
   conceptualVisualUrl?: string;
   conceptualVisualCaption?: string;
 }
@@ -400,6 +402,10 @@ export const DESTINATION_RESEARCH: Record<string, DestinationResearchProfile> = 
       "Bihar revised Minimum Value Register (MVR) circle rates (~2x urban / ~1.6x rural over 2016 baselines) with an automatic 5% annual escalation rule. Ground residential plots across Munger Town, Kasim Bazar, Jamalpur, and Bariarpur trade broadly in the ₹2,600–₹5,500+/sq.ft range depending on road width, touching higher along prime arterial fronts.",
     localUnitsAndRegistryNote:
       "1 Decimal = 435.6 sq.ft (100 Decimals = 1 Acre). Regional Kattha measurements vary locally (~1,360–1,362 sq.ft)—always cross-verify exact circle MVR on Bihar Bhumijankari before booking.",
+    lifeAndBuyerProfile:
+      "Unhurried riverfront town anchored by Yoga Ashrams, Ganga mornings, and multi-generational family ties. Best suited for Bihar-origin families, spiritual practitioners, retirement planners, and patient long-term holders.",
+    disadvantagesAndExitRisks:
+      "Slower institutional resale liquidity than Delhi-NCR; requires careful Bihar Jamabandi/mutation verification and strict flood-plain setback inspection before transaction.",
     conceptualVisualUrl: "/images/munger-ganga-yoga-hero.jpg",
     conceptualVisualCaption: "Conceptual architectural visualization of Ganga Darshan sunrise in Munger (verified on-site parcel photographs pending).",
   },
@@ -422,6 +428,10 @@ export const DESTINATION_RESEARCH: Record<string, DestinationResearchProfile> = 
       "Sector 150 luxury residential projects appreciated strongly over 2021–2026 (~₹11,500–₹18,500+/sq.ft across smart & ultra-luxury towers) alongside conditional registry clarity.",
     localUnitsAndRegistryNote:
       "UP Stamp Duty generally 7% (rebates apply per state deed rules); verify UP-RERA phase registration and Noida Authority sub-lease status.",
+    lifeAndBuyerProfile:
+      "Tree-lined wide boulevards, ~80% low-density greens, sports academies, and Aqua Line metro convenience tailored for NCR CXOs, HNIs, and NRI end-users.",
+    disadvantagesAndExitRisks:
+      "High entry tickets (₹1.25 Cr–₹6 Cr+), builder consortium registry compliance must be checked phase-by-phase, and rental yields remain ~2.5%–3.5% on residential units.",
     conceptualVisualUrl: "/images/sector150-commercial-aerial.jpg",
     conceptualVisualCaption: "Conceptual 3D aerial view of Noida Sector 150 & Expressway green corridor.",
   },
@@ -505,6 +515,166 @@ export const DESTINATION_RESEARCH: Record<string, DestinationResearchProfile> = 
       "Tapovan & Ganga-valley wellness residences command strong seasonal hospitality yields alongside scarce hill land supply.",
     localUnitsAndRegistryNote:
       "Verify UK-RERA registration, NGT river-setback compliance, and Uttarakhand non-resident purchase ceilings.",
+    lifeAndBuyerProfile:
+      "Serene Himalayan foothills, Ganga breezes, yoga halls, and boutique hospitality suited for wellness seekers, retirees, and second-home buyers.",
+    disadvantagesAndExitRisks:
+      "Monsoon landslide/drainage sensitivity, narrow internal mountain roads, and Uttarakhand non-resident land purchase ceiling (250 sq.m outside municipal limits).",
+  },
+  dehradun: {
+    historyAndSpiritualMeaning:
+      "Set in the Doon Valley between the Ganga and Yamuna watersheds framed by Shivalik ridges, Dehradun blends educational heritage (Doon School, FRI) with sought-after Rajpur Road foothill living.",
+    governmentPlanningUpdates: [
+      {
+        title: "Delhi–Dehradun Expressway (NH-307 / Elevated Ganeshpur Link)",
+        status: "Nearing Full Operational Commissioning",
+        detail: "Reduces Delhi–Dehradun drive closer to 2.5–3 hours, driving foothill residential and high-street hospitality interest.",
+      },
+    ],
+    priceTrendSummary:
+      "Rajpur Road residential plots and high-street spaces reflect scarcity of developable flat contours near Mussoorie Road.",
+    localUnitsAndRegistryNote:
+      "Verify MDDA building map sanction, slope gradient norms, and Uttarakhand Section 154 land ceiling caps.",
+    lifeAndBuyerProfile:
+      "Crisp foothill mornings, walkable leafy cafés around Jakhan & Rajpur, top boarding schools, and retirement-friendly urban healthcare.",
+    disadvantagesAndExitRisks:
+      "Peak weekend highway congestion along Rajpur–Mussoorie axis and strict contour/hillside construction cost premiums.",
+    conceptualVisualUrl: "/images/projects/dehradun-rajpur-foothills-plots.jpg",
+    conceptualVisualCaption: "Dehradun / Rajpur Foothills · Conceptual aerial plot visualization",
+  },
+  "jim-corbett": {
+    historyAndSpiritualMeaning:
+      "Named after naturalist Jim Corbett near the Kosi River & Dhikuli forest reserve in Kumaon foothills, famed for orchard plantations and low-impact wilderness retreats.",
+    governmentPlanningUpdates: [
+      {
+        title: "Kumaon Eco-Tourism & Ramnagar Transit Road Improvements",
+        status: "State Highway / Rail Link Operational",
+        detail: "Served by Ramnagar Railway Station, Pantnagar Airport corridor, and upgraded Haldwani–Ramnagar links.",
+      },
+    ],
+    priceTrendSummary:
+      "Managed agricultural/orchard land and Eco-resort zones depend heavily on exact forest/river setback distance and khatauni title quality.",
+    localUnitsAndRegistryNote:
+      "1 Bigha varies regionally in Uttarakhand; verify Eco-Sensitive Zone (ESZ) map boundaries and revenue agriculture limits before any construction assumptions.",
+    lifeAndBuyerProfile:
+      "Mango/litchi orchard mornings, birdlife, and clean foothill air tailored for agrarian stewards and nature-conscious resident families.",
+    disadvantagesAndExitRisks:
+      "NRI/OCI buyers cannot purchase agricultural land under FEMA; wildlife corridor ESZ restrictions strictly limit brick-and-mortar hotel/villa footprints.",
+    conceptualVisualUrl: "/images/projects/jim-corbett-managed-agro-eco-estates.jpg",
+    conceptualVisualCaption: "Ramnagar / Corbett Agro & Orchard Estate visualization",
+  },
+  vrindavan: {
+    historyAndSpiritualMeaning:
+      "Heartland of Braj bhakti and heritage along the Yamuna River, anchored by ancient temples and lifelong devotional retreat communities.",
+    governmentPlanningUpdates: [
+      {
+        title: "Mathura–Vrindavan Heritage Corridor & NH-19 / Yamuna Exp Access",
+        status: "State Heritage Plan / Operational Highways",
+        detail: "Ongoing MVDA civic improvements and direct exit proximity off the 6-lane Yamuna Expressway.",
+      },
+    ],
+    priceTrendSummary:
+      "Evaluated parcel-by-parcel for MVDA approved colonies vs unapproved peripheral layouts; zero parcels published without MVDA/RERA verification.",
+    localUnitsAndRegistryNote:
+      "Confirm MVDA zoning, Yamuna floodplain flood lines, and UP Section 143 residential conversion strictly.",
+    lifeAndBuyerProfile:
+      "Devotional rhythm, temple bells, and retirement sanctuaries for spiritual seekers and senior families connected to Braj.",
+    disadvantagesAndExitRisks:
+      "High incidence of unauthorized farmland colonies lacking MVDA sanction; never rely on verbal assurances of residential permission.",
+  },
+  haridwar: {
+    historyAndSpiritualMeaning:
+      "Sacred Sapta Puri gateway where the Ganga descends onto the plains at Har Ki Pauri, paired with modern SIDCUL industrial corridors.",
+    governmentPlanningUpdates: [
+      {
+        title: "Delhi–Dehradun Economic Corridor Spur & Haridwar Ring Road",
+        status: "Active / Upgraded NH-334",
+        detail: "Improves NCR–Haridwar highway access alongside SIDCUL employment zones.",
+      },
+    ],
+    priceTrendSummary:
+      "Must separate ashram-belt hospitality demand cleanly from outer agricultural/industrial belts; field verification underway.",
+    localUnitsAndRegistryNote:
+      "Verify HRDA approval, NGT Ganga bank buffer rules, and UK-RERA registration before commitment.",
+    lifeAndBuyerProfile:
+      "Pilgrimage heritage mixed with quiet foothill residential colonies suited for multi-generational elders and spiritual retreats.",
+    disadvantagesAndExitRisks:
+      "Festive seasonal traffic bottlenecks along the ghats and strict NGT riparian buffers.",
+  },
+  goa: {
+    historyAndSpiritualMeaning:
+      "Blend of Konkan coastal ecology and Indo-Portuguese village architecture across North and South Goa.",
+    governmentPlanningUpdates: [
+      {
+        title: "Manohar International Airport (Mopa) & Konkan Highway",
+        status: "Operational International Airport",
+        detail: "Expanded North Goa connectivity alongside existing Dabolim infrastructure.",
+      },
+    ],
+    priceTrendSummary:
+      "Severe dispersion between Regional Plan 2021 Settlement Zones and non-developable Orchard/No-Development/CRZ zones.",
+    localUnitsAndRegistryNote:
+      "Require Goa Conversion Sanad, TCP/CRZ zoning extract, Form I & XIV, and Mundkar/Tenancy clearance before any offer.",
+    lifeAndBuyerProfile:
+      "Artisanal cafes, lush monsoon greens, and slower coastal living favored by second-home families and NRIs (subject to Settlement Zone legality).",
+    disadvantagesAndExitRisks:
+      "Complex hereditary/Mundkar title disputes, tight CRZ-III setbacks, and high cost of misclassifying Orchard land as buildable.",
+  },
+  panchkula: {
+    historyAndSpiritualMeaning:
+      "Planned Tri-City satellite at the foot of Morni Hills near Chandigarh, blending broad HSVP sectors with Shivalik trails.",
+    governmentPlanningUpdates: [
+      {
+        title: "NH-5 Himalayan Expressway & Chandigarh Ring Road Links",
+        status: "Operational / Upgrading",
+        detail: "Connects Panchkula cleanly to Zirakpur, Shimla highway, and Mohali International Airport.",
+      },
+    ],
+    priceTrendSummary:
+      "Established HSVP sector pricing differs sharply from peripheral Morni/Pinjore revenue belts.",
+    localUnitsAndRegistryNote:
+      "Verify HARERA Panchkula, HSVP allotment records, and Punjab Land Preservation Act (PLPA Sec 4 & 5) non-forest certificates.",
+    lifeAndBuyerProfile:
+      "Organized Chandigarh-belt family living with clean sector parks and Shivalik trail access.",
+    disadvantagesAndExitRisks:
+      "Strict PLPA forest notifications around foothills restrict non-approved construction permanently.",
+  },
+  "gaya-ji": {
+    historyAndSpiritualMeaning:
+      "Ancient sacred Moksha pilgrimage city on the Phalgu River (Vishnupad Mandir), kept strictly distinct in zoning and revenue records from Bodh Gaya.",
+    governmentPlanningUpdates: [
+      {
+        title: "Vishnupad Corridor & Gaya Junction Redevelopment",
+        status: "Sanctioned Heritage Civic Upgrades",
+        detail: "NH-22 and Gaya Airport access serve regional and international travellers independently of Bodh Gaya.",
+      },
+    ],
+    priceTrendSummary:
+      "Urban residential/commercial parcels around Vishnupad, Rampur, and AP Colony follow distinct Bihar MVR circle rates from Bodh Gaya.",
+    localUnitsAndRegistryNote:
+      "Inspect Gaya Municipal limits, Bihar Mutation extract, and Phalgu floodplain clearances carefully.",
+    lifeAndBuyerProfile:
+      "Heritage pilgrimage rhythm and South Bihar commercial-residential trade hub.",
+    disadvantagesAndExitRisks:
+      "Narrow old-city streets around core wards and frequent confusion in unverified ads between Gaya Ji vs Bodh Gaya parcels.",
+  },
+  "bodh-gaya": {
+    historyAndSpiritualMeaning:
+      "Global Buddhist sacred town anchored around the UNESCO World Heritage Mahabodhi Temple Complex (Insc. #1056).",
+    governmentPlanningUpdates: [
+      {
+        title: "Bodh Gaya Cultural Corridor & Gaya Airport Intl Upgrades",
+        status: "Regulated Heritage Planning",
+        detail: "Focused on international monastery tourism while protecting monument buffer zones.",
+      },
+    ],
+    priceTrendSummary:
+      "Hospitality and plotted demand clustered strictly outside heritage height-restricted buffers.",
+    localUnitsAndRegistryNote:
+      "Verify ASI monument proximity setbacks, Bodh Gaya Nagar Parishad rules, and Bihar revenue mutation.",
+    lifeAndBuyerProfile:
+      "International monastery silence, winter retreat tourism, and boutique hospitality.",
+    disadvantagesAndExitRisks:
+      "Strict heritage buffer height/build caps and seasonal hospitality occupancy skew (Oct–Mar peak).",
   },
 };
 
@@ -570,6 +740,8 @@ export function matchesDestination(
       return blob.includes("goa");
     case "panchkula":
       return blob.includes("panchkula");
+    case "dehradun":
+      return blob.includes("dehradun") || blob.includes("rajpur");
     case "noida":
       return cityLow.includes("noida") && property.assetClass !== "Commercial";
     case "jewar":

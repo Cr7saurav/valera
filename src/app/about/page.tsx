@@ -134,6 +134,43 @@ export default function AboutPage() {
           );
         })}
       </div>
+
+      {/* Founding Origin & Stewardship Charter (Section 10 · Honest Missing Portrait Notice) */}
+      <section className="mt-10 rounded-3xl border border-[#172820]/14 bg-[#FCFAF6] p-7 sm:p-10">
+        <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#745834]">
+              Founders &amp; Institutional Stewardship
+            </span>
+            <h2 className="font-display mt-2 text-3xl font-semibold text-[#172820]">
+              Rooted in Munger, Bihar · Operating Desk in Sector 144 Noida
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#36453D]">
+              {BRAND.legalName} was founded to replace opaque property broking with verifiable records, clear agricultural vs residential rules, and honest multi-year break-even arithmetic. Every advisory mandate bridges Munger&rsquo;s tradition of clarity (<em>Viveka</em>) with disciplined real estate underwriting.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/legal" className="lr-ink-btn rounded-lg px-5 py-2.5 text-xs font-semibold">
+                Read Legal, RERA &amp; FEMA Charter
+              </Link>
+              <Link href="/find-my-match" className="rounded-lg border border-[#172820]/20 px-4 py-2.5 text-xs font-semibold text-[#172820]">
+                Start Guided Match
+              </Link>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#172820]/12 bg-[#EFE8DA] p-6 lg:col-span-5">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#745834]">
+              Founder Portrait &amp; Profile Status
+            </p>
+            <h3 className="font-display mt-2 text-xl font-semibold text-[#172820]">
+              Authorized Leadership Portraits Pending Client Upload
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-[#4C5851]">
+              Following strict verification rules, we never display stock executive portraits or fabricated biographies. Verified promoter names, RERA signatory IDs, and studio portraits will publish here directly upon management upload.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
