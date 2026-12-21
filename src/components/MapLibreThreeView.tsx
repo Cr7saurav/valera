@@ -21,6 +21,7 @@ export interface MapLibreThreeViewProps {
   selectedFloor: number | null;
   nearbyEnabled: boolean;
   activePoiCategory: 'all' | TwinPoiItem['category'];
+  activePoi?: TwinPoiItem | null;
   conceptVillaVisible: boolean;
   showCalibrationPins?: boolean;
   resetSignal: number;
@@ -35,6 +36,23 @@ export interface MapLibreThreeViewProps {
   onInspectPOI?: (poi: TwinPoiItem) => void;
   onSwitchToAerial?: () => void;
   onStatusNote?: (note: string | null) => void;
+}
+
+function computeStraightDistanceLabel(
+  origin: { lat: number; lng: number },
+  targetWgs84: [number, number]
+): string {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(targetWgs84[1] - origin.lat);
+  const dLng = toRad(targetWgs84[0] - origin.lng);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(origin.lat)) *
+      Math.cos(toRad(targetWgs84[1])) *
+      Math.sin(dLng / 2) ** 2;
+  const km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
 }
 
 const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
@@ -193,6 +211,7 @@ export default function MapLibreThreeView({
   selectedFloor,
   nearbyEnabled,
   activePoiCategory,
+  activePoi = null,
   conceptVillaVisible,
   showCalibrationPins = false,
   resetSignal,
@@ -215,6 +234,7 @@ export default function MapLibreThreeView({
   const mvpMatrixRef = useRef<THREE.Matrix4>(new THREE.Matrix4());
   const poiMarkersRef = useRef<maplibregl.Marker[]>([]);
   const calibMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const midpointMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const [webglFailed, setWebglFailed] = useState(false);
   const [mapReadyTick, setMapReadyTick] = useState(0);
@@ -441,6 +461,34 @@ export default function MapLibreThreeView({
           });
         }
 
+        if (!map.getSource('valera-distance-line')) {
+          map.addSource('valera-distance-line', {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: [] },
+          });
+          map.addLayer({
+            id: 'valera-distance-line-glow',
+            type: 'line',
+            source: 'valera-distance-line',
+            paint: {
+              'line-color': '#d6b47c',
+              'line-width': 6,
+              'line-opacity': 0.28,
+            },
+          });
+          map.addLayer({
+            id: 'valera-distance-line-dash',
+            type: 'line',
+            source: 'valera-distance-line',
+            paint: {
+              'line-color': '#f4e3c0',
+              'line-width': 2.5,
+              'line-dasharray': [2, 2],
+              'line-opacity': 0.95,
+            },
+          });
+        }
+
         if (!map.getLayer('valera-three-architecture')) {
           map.addLayer(customLayer);
         }
@@ -522,6 +570,8 @@ export default function MapLibreThreeView({
       poiMarkersRef.current = [];
       calibMarkersRef.current.forEach((m) => m.remove());
       calibMarkersRef.current = [];
+      midpointMarkerRef.current?.remove();
+      midpointMarkerRef.current = null;
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
@@ -695,12 +745,6 @@ export default function MapLibreThreeView({
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         onInspectPOI?.(poi);
-        map.flyTo({
-          center: [poi.wgs84[0], poi.wgs84[1]],
-          zoom: poi.category === 'airport' || poi.category === 'railway' ? 12.2 : Math.max(map.getZoom(), 14.8),
-          pitch: 50,
-          duration: reducedMotion ? 0 : 650,
-        });
       });
       const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
         .setLngLat([poi.wgs84[0], poi.wgs84[1]])
@@ -733,6 +777,60 @@ export default function MapLibreThreeView({
     onInspectPOI,
     reducedMotion,
   ]);
+
+  // Draw live 3D connector line & fit both Property + Selected Nearby Location on click
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const src = map.getSource('valera-distance-line') as maplibregl.GeoJSONSource | undefined;
+
+    midpointMarkerRef.current?.remove();
+    midpointMarkerRef.current = null;
+
+    if (!activePoi) {
+      if (src) {
+        src.setData({ type: 'FeatureCollection', features: [] });
+      }
+      return;
+    }
+
+    const originCoord: [number, number] = [record.originWgs84.lng, record.originWgs84.lat];
+    const destCoord: [number, number] = [activePoi.wgs84[0], activePoi.wgs84[1]];
+    if (src) {
+      src.setData({
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'LineString',
+          coordinates: [originCoord, destCoord],
+        },
+      });
+    }
+
+    const distLabel = computeStraightDistanceLabel(record.originWgs84, destCoord);
+    const midLng = (originCoord[0] + destCoord[0]) / 2;
+    const midLat = (originCoord[1] + destCoord[1]) / 2;
+    const pill = document.createElement('div');
+    pill.className =
+      'rounded-full border border-[#d6b47c] bg-[#0d1511]/95 px-3 py-1 text-[11px] font-semibold text-[#f4e3c0] shadow-xl';
+    pill.textContent = `${distLabel} · ${activePoi.name}`;
+    midpointMarkerRef.current = new maplibregl.Marker({ element: pill, anchor: 'center' })
+      .setLngLat([midLng, midLat])
+      .addTo(map);
+
+    const bounds = new maplibregl.LngLatBounds(originCoord, originCoord);
+    bounds.extend(destCoord);
+    try {
+      map.fitBounds(bounds, {
+        padding: { top: 90, bottom: 90, left: 90, right: 90 },
+        maxZoom: 15.6,
+        pitch: 46,
+        duration: reducedMotion ? 0 : 750,
+      });
+    } catch {
+      // ignore if container detached
+    }
+  }, [mapReadyTick, activePoi, record.originWgs84, reducedMotion]);
 
   if (webglFailed) {
     return (

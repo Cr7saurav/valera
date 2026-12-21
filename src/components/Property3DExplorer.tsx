@@ -58,6 +58,35 @@ function mapDockToPoiCategory(
   return dock;
 }
 
+function measureDistanceBetween(
+  origin: { lat: number; lng: number },
+  targetWgs84: [number, number]
+): { km: number; distanceText: string; compassText: string; roadEstText: string } {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(targetWgs84[1] - origin.lat);
+  const dLng = toRad(targetWgs84[0] - origin.lng);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(origin.lat)) *
+      Math.cos(toRad(targetWgs84[1])) *
+      Math.sin(dLng / 2) ** 2;
+  const km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const y = Math.sin(dLng) * Math.cos(toRad(targetWgs84[1]));
+  const x =
+    Math.cos(toRad(origin.lat)) * Math.sin(toRad(targetWgs84[1])) -
+    Math.sin(toRad(origin.lat)) *
+      Math.cos(toRad(targetWgs84[1])) *
+      Math.cos(dLng);
+  const deg = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  const dirs = ['North', 'North-East', 'East', 'South-East', 'South', 'South-West', 'West', 'North-West'];
+  const compassText = dirs[Math.round(deg / 45) % 8];
+  const distanceText = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(2)} km`;
+  const estMins = Math.max(2, Math.round((km * 1.25) / 0.65));
+  const roadEstText = estMins >= 60 ? `~${(estMins / 60).toFixed(1)} hr drive` : `~${estMins} min est. corridor drive`;
+  return { km, distanceText, compassText, roadEstText };
+}
+
 export function Property3DExplorer({
   property,
   alphaScore,
@@ -640,6 +669,7 @@ export function Property3DExplorer({
           selectedFloor={selectedFloor}
           nearbyEnabled={isNearbyOpen}
           activePoiCategory={mapDockToPoiCategory(nearbyCategory)}
+          activePoi={activePoi}
           conceptVillaVisible={conceptVillaVisible}
           showCalibrationPins={showCalibrationPins}
           resetSignal={resetSignal}
@@ -658,9 +688,43 @@ export function Property3DExplorer({
         />
       )}
 
-      {/* 2. Aerial Projected Anchors: Project Label + Priority Points + 3D Surroundings (Societies/Metro/Airport/Rail/Expressway) */}
+      {/* 2. Aerial Projected Anchors + Live SVG Distance Connector Line when a nearby landmark is clicked */}
       {mainMode === 'aerial' && !aerialWebglFailed && (
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+          {(() => {
+            const heroAnchor = projectedAnchors.find((a) => a.id === 'hero' && a.visible);
+            const selectedAnchor = activePoi
+              ? projectedAnchors.find((a) => a.id === activePoi.id && a.visible)
+              : null;
+            if (heroAnchor && selectedAnchor && activePoi) {
+              const dist = measureDistanceBetween(record.originWgs84, activePoi.wgs84);
+              const mx = (heroAnchor.x + selectedAnchor.x) / 2;
+              const my = (heroAnchor.y + selectedAnchor.y) / 2;
+              return (
+                <>
+                  <svg className="pointer-events-none absolute inset-0 h-full w-full">
+                    <line
+                      x1={heroAnchor.x}
+                      y1={heroAnchor.y}
+                      x2={selectedAnchor.x}
+                      y2={selectedAnchor.y}
+                      stroke="#E2C188"
+                      strokeWidth="2.5"
+                      strokeDasharray="6 4"
+                    />
+                  </svg>
+                  <div
+                    style={{ transform: `translate(${mx}px, ${my}px)` }}
+                    className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#D6B47C] bg-[#0d1511]/95 px-2.5 py-0.5 text-[10.5px] font-bold text-[#f4e3c0] shadow-xl"
+                  >
+                    {dist.distanceText} {dist.compassText}
+                  </div>
+                </>
+              );
+            }
+            return null;
+          })()}
+
           {projectedAnchors.map((anchor) => {
             if (!anchor.visible) return null;
             const isHero = anchor.id === 'hero';
@@ -668,6 +732,7 @@ export function Property3DExplorer({
             if (!isHero && nearbyCategory !== 'all' && cat !== 'site' && cat !== nearbyCategory) {
               return null;
             }
+            const isSelectedPoi = activePoi?.id === anchor.id;
             const badgeColor =
               cat === 'metro'
                 ? 'bg-sky-400'
@@ -697,13 +762,42 @@ export function Property3DExplorer({
                     <div className="h-2 w-2 rounded-full border border-[#0d1511] bg-[#D6B47C]" />
                   </div>
                 ) : (
-                  <div className="hidden items-center gap-1.5 rounded-full border border-white/25 bg-[#0d1511]/88 px-2.5 py-0.5 text-[9.5px] font-medium text-[#f4f1ea] shadow backdrop-blur-md sm:flex">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const matchedPoi = record.pois.find((p) => p.id === anchor.id);
+                      if (matchedPoi) {
+                        setActivePoi(matchedPoi);
+                      } else {
+                        const fallbackDist = anchor.subtitle || 'On-site anchor';
+                        setActivePoi({
+                          id: anchor.id,
+                          name: anchor.label,
+                          category: 'parks',
+                          wgs84: [record.originWgs84.lng, record.originWgs84.lat],
+                          distanceLabel: fallbackDist,
+                          sourceNote: anchor.subtitle || 'Site landmark',
+                        });
+                      }
+                    }}
+                    className={`pointer-events-auto hidden cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[9.5px] font-medium shadow backdrop-blur-md transition sm:flex ${
+                      isSelectedPoi
+                        ? 'border-[#D6B47C] bg-[#D6B47C] text-[#14160F]'
+                        : 'border-white/25 bg-[#0d1511]/88 text-[#f4f1ea] hover:border-[#D6B47C]'
+                    }`}
+                  >
                     <span className={`h-1.5 w-1.5 rounded-full ${badgeColor}`} />
                     {cat !== 'site' && (
-                      <span className="text-[8px] font-bold uppercase text-[#D6B47C]">{cat}</span>
+                      <span
+                        className={`text-[8px] font-bold uppercase ${
+                          isSelectedPoi ? 'text-[#14160F]' : 'text-[#D6B47C]'
+                        }`}
+                      >
+                        {cat}
+                      </span>
                     )}
                     <span>{anchor.label}</span>
-                  </div>
+                  </button>
                 )}
               </div>
             );
@@ -773,30 +867,67 @@ export function Property3DExplorer({
         </div>
       </div>
 
-      {/* 4. Active POI Card in 3D Map Nearby mode */}
-      {mainMode === '3dmap' && activePoi && (
-        <div className="pointer-events-auto absolute top-20 left-3 z-30 w-64 rounded-2xl border border-[#D6B47C]/40 bg-[#0d1511]/92 p-3 text-[#f4f1ea] shadow-2xl backdrop-blur-xl sm:top-24 sm:left-4">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-[9.5px] font-semibold uppercase tracking-wider text-[#D6B47C]">
-                {activePoi.category} · {activePoi.sourceNote}
-              </div>
-              <div className="mt-0.5 text-xs font-semibold">{activePoi.name}</div>
-              {activePoi.distanceLabel && (
-                <div className="mt-1 flex items-center gap-1 text-[10.5px] text-white/75">
-                  <MapPin className="h-3 w-3 text-[#D6B47C]" />
-                  <span>{activePoi.distanceLabel}</span>
+      {/* 4. Active Distance Card (Works in BOTH Aerial 3D & 3D Map whenever any nearby item is clicked) */}
+      {activePoi && (
+        <div
+          data-testid="poi-distance-card"
+          className="pointer-events-auto absolute top-20 left-3 z-30 w-72 rounded-2xl border border-[#D6B47C]/60 bg-[#0d1511]/95 p-3.5 text-[#f4f1ea] shadow-2xl backdrop-blur-xl sm:top-24 sm:left-4 sm:w-80"
+        >
+          {(() => {
+            const dist = measureDistanceBetween(record.originWgs84, activePoi.wgs84);
+            return (
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[9.5px] font-semibold uppercase tracking-wider text-[#D6B47C]">
+                      Distance from {record.shortTitle}
+                    </div>
+                    <div className="mt-0.5 text-sm font-semibold text-white">
+                      {activePoi.name}
+                    </div>
+                    <div className="text-[10px] text-white/70">
+                      {activePoi.category.toUpperCase()} · {activePoi.sourceNote}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close distance readout"
+                    onClick={() => setActivePoi(null)}
+                    className="rounded-full p-1 text-white/60 hover:bg-white/10 hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setActivePoi(null)}
-              className="rounded-full p-1 text-white/60 hover:bg-white/10 hover:text-white"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
+
+                <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#D6B47C]/30 bg-black/40 p-2.5">
+                  <div>
+                    <div className="text-[9px] uppercase text-white/55">Exact GPS Distance</div>
+                    <div className="num-tabular text-base font-bold text-[#E2C188]">
+                      {dist.distanceText}
+                    </div>
+                    <div className="text-[10px] text-white/70">{dist.compassText}</div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] uppercase text-white/55">Estimated Transit</div>
+                    <div className="text-xs font-semibold text-emerald-300">
+                      {dist.roadEstText}
+                    </div>
+                    <div className="text-[10px] text-white/70">{activePoi.distanceLabel}</div>
+                  </div>
+                </div>
+
+                {mainMode === 'aerial' && (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectMode('3dmap')}
+                    className="w-full rounded-lg bg-[#D6B47C] px-3 py-1.5 text-[11px] font-semibold text-[#14160F] transition hover:bg-[#e3c692]"
+                  >
+                    Draw Route Line on 3D Geo-Map &rarr;
+                  </button>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -924,19 +1055,60 @@ export function Property3DExplorer({
         )}
       </div>
 
-      {/* 8. Bottom Center Nearby Category Dock (Works on Aerial 3D & 3D Map) */}
-      <div className="hidden md:block">
+      {/* 8. Bottom Center Nearby Category Dock + Clickable Nearby Strip (Aerial 3D & 3D Map) */}
+      <div className="pointer-events-none absolute inset-x-2 bottom-14 z-30 flex flex-col items-center gap-2 md:bottom-14">
+        {isNearbyOpen && (
+          <div className="pointer-events-auto flex max-w-2xl items-center gap-1.5 overflow-x-auto rounded-full border border-[#D6B47C]/35 bg-[#0C0E12]/92 px-3 py-1.5 shadow-2xl backdrop-blur-xl">
+            {record.pois
+              .filter(
+                (p) =>
+                  nearbyCategory === 'all' || p.category === mapDockToPoiCategory(nearbyCategory)
+              )
+              .map((poi) => {
+                const dist = measureDistanceBetween(record.originWgs84, poi.wgs84);
+                const selected = activePoi?.id === poi.id;
+                return (
+                  <button
+                    key={poi.id}
+                    type="button"
+                    onClick={() => setActivePoi(poi)}
+                    className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium transition ${
+                      selected
+                        ? 'border-[#D6B47C] bg-[#D6B47C] text-[#14160F]'
+                        : 'border-white/15 bg-white/5 text-white/90 hover:border-[#D6B47C]'
+                    }`}
+                  >
+                    <span className="font-semibold">{poi.name}</span>{' '}
+                    <span className={selected ? 'text-[#14160F]/80' : 'text-[#D6B47C]'}>
+                      · {dist.distanceText}
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
+        )}
+      </div>
+
+      <div className="block">
         <GenplanNearbyDock
           isOpen={isNearbyOpen}
           onToggleOpen={() => {
             const next = !isNearbyOpen;
             setIsNearbyOpen(next);
-            setActivePoi(null);
+            if (!next) setActivePoi(null);
           }}
           radiusKm={nearbyRadiusKm}
           onRadiusChange={setNearbyRadiusKm}
           activeCategory={nearbyCategory}
-          onCategoryChange={setNearbyCategory}
+          onCategoryChange={(cat) => {
+            setNearbyCategory(cat);
+            setIsNearbyOpen(true);
+            const firstMatch =
+              cat === 'all'
+                ? record.pois[0]
+                : record.pois.find((p) => p.category === mapDockToPoiCategory(cat));
+            if (firstMatch) setActivePoi(firstMatch);
+          }}
           counts={nearbyCounts}
         />
       </div>
