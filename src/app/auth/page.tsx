@@ -54,8 +54,8 @@ export default function AuthPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: "investor@valera.in",
-          password: "Valera@2026",
+          email: "investor@theholr.in",
+          password: "HolrInvestor@2026",
         }),
       });
       const data = await res.json();

@@ -68,6 +68,26 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/find-my-match" className="hover:text-[#C5A373]">
+                    Find My Match (8-Step)
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/compare" className="hover:text-[#C5A373]">
+                    Compare Properties (3x)
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/cities/noida" className="hover:text-[#C5A373]">
+                    Explore Cities &amp; Builders
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/legal" className="hover:text-[#C5A373]">
+                    Legal, RERA, FEMA &amp; Privacy
+                  </Link>
+                </li>
+                <li>
                   <Link href="/contact" className="hover:text-[#C5A373]">
                     Plan a Live Visit
                   </Link>

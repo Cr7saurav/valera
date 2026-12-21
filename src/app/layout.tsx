@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ValeraMotionProvider } from "@/components/MotionPrimitives";
+import { HouseConciergeWidget } from "@/components/HouseConciergeWidget";
 import { BRAND } from "@/lib/brand";
 
 const sans = Plus_Jakarta_Sans({
@@ -77,6 +78,7 @@ export default function RootLayout({
               <Navbar />
               <main className="flex-1">{children}</main>
               <Footer />
+              <HouseConciergeWidget />
             </div>
           </ValeraMotionProvider>
         </ThemeProvider>

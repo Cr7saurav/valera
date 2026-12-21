@@ -41,14 +41,23 @@ export function CompareDrawer({ items, onRemove, onClear }: CompareDrawerProps) 
           </div>
           <div className="flex items-center gap-3">
             {items.length >= 2 && (
-              <button
-                type="button"
-                onClick={() => setExpanded(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D9B664]/50 bg-[#D9B664]/15 px-3 py-1 text-[11px] font-bold text-[#E6CA82] transition hover:bg-[#D9B664] hover:text-zinc-950"
-              >
-                <Maximize2 className="h-3 w-3" />
-                Full Matrix
-              </button>
+              <>
+                <Link
+                  href={`/compare?ids=${items.map((i) => i.id).join(",")}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#D9B664] px-3 py-1 text-[11px] font-bold text-zinc-950 transition hover:brightness-110"
+                >
+                  Open /compare
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setExpanded(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D9B664]/50 bg-[#D9B664]/15 px-3 py-1 text-[11px] font-bold text-[#E6CA82] transition hover:bg-[#D9B664] hover:text-zinc-950"
+                >
+                  <Maximize2 className="h-3 w-3" />
+                  Quick Matrix
+                </button>
+              </>
             )}
             <button
               type="button"

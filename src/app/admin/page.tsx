@@ -255,11 +255,11 @@ export default function AdminPage() {
           <button
             type="button"
             disabled={signingIn}
-            onClick={() => handleAdminLogin("admin@valera.in", "ValeraAdmin@2026")}
+            onClick={() => handleAdminLogin("admin@theholr.in", "HolrAdmin@2026")}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#D9B664]/50 bg-[#D9B664]/15 px-4 py-2.5 text-xs font-bold text-[#E6CA82] transition hover:bg-[#D9B664] hover:text-zinc-950"
           >
             <Sparkles className="h-4 w-4" />
-            1-Click Admin Demo Sign-In (admin@valera.in)
+            1-Click Admin Demo Sign-In (admin@theholr.in)
           </button>
 
           <form

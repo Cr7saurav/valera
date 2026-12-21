@@ -2805,6 +2805,23 @@ function seedDatabase(db: DatabaseSync) {
     demoUser = { id: Number(res.lastInsertRowid) };
   }
 
+  // Primary HOLR investor credential (mirrors sample portfolio cleanly)
+  const holrInvestor = db
+    .prepare("SELECT id FROM users WHERE email = ?")
+    .get("investor@theholr.in") as { id: number } | undefined;
+  if (!holrInvestor) {
+    db.prepare(
+      "INSERT OR IGNORE INTO users (name, email, phone, city, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(
+      "Aarav Mehta (Investor Demo)",
+      "investor@theholr.in",
+      "+91 98110 44144",
+      "Noida",
+      hashPassword("HolrInvestor@2026"),
+      "investor"
+    );
+  }
+
   const invCount = db
     .prepare("SELECT COUNT(*) as cnt FROM investments WHERE user_id = ?")
     .get(demoUser.id) as { cnt: number } | undefined;
@@ -2862,7 +2879,7 @@ function seedDatabase(db: DatabaseSync) {
     }
   }
 
-  // Seed institutional Admin account for /admin Leads CRM
+  // Seed institutional Admin accounts for /admin Leads CRM (HOLR + legacy backward compatibility)
   const adminUser = db
     .prepare("SELECT id FROM users WHERE email = ?")
     .get("admin@valera.in") as { id: number } | undefined;
@@ -2871,11 +2888,27 @@ function seedDatabase(db: DatabaseSync) {
     db.prepare(
       "INSERT OR IGNORE INTO users (name, email, phone, city, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)"
     ).run(
-      "Valera Desk Director",
+      "Luxmi Raadha Desk Director",
       "admin@valera.in",
       "+91 120 441 4400",
       "Sector 144 Noida",
       hashPassword("ValeraAdmin@2026"),
+      "admin"
+    );
+  }
+
+  const holrAdmin = db
+    .prepare("SELECT id FROM users WHERE email = ?")
+    .get("admin@theholr.in") as { id: number } | undefined;
+  if (!holrAdmin) {
+    db.prepare(
+      "INSERT OR IGNORE INTO users (name, email, phone, city, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(
+      "Luxmi Raadha Desk Director",
+      "admin@theholr.in",
+      "+91 120 441 4400",
+      "Sector 144 Noida",
+      hashPassword("HolrAdmin@2026"),
       "admin"
     );
   }
