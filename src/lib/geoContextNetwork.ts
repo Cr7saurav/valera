@@ -5,7 +5,8 @@ export type ContextLandmarkKind =
   | "metro"
   | "airport"
   | "railway"
-  | "expressway";
+  | "expressway"
+  | "parks";
 
 export interface GeoLandmarkSeed {
   id: string;
@@ -86,6 +87,24 @@ export const VERIFIED_REGIONAL_LANDMARKS: GeoLandmarkSeed[] = [
     lat: 28.1742,
     lng: 77.6114,
     detail: "Operational Domestic Airport (June 2026)",
+  },
+  {
+    id: "park-sec-150-golf",
+    name: "Sector 150 9-Hole Golf Course (SC-02 Plan)",
+    kind: "parks",
+    regionHints: ["sector 150", "noida"],
+    lat: 28.425,
+    lng: 77.4855,
+    detail: "45.8-Acre Approved Sports City 9-Hole Golf & Putting Green (Plot SC-02 · WNW of Prateek Canary)",
+  },
+  {
+    id: "park-shaheed-bhagat-singh",
+    name: "Shaheed Bhagat Singh Park (42 Acres)",
+    kind: "parks",
+    regionHints: ["sector 150", "noida"],
+    lat: 28.4356,
+    lng: 77.4794,
+    detail: "42-Acre Central Public Park · Sector 150 Sports City",
   },
   {
     id: "rail-anand-vihar",
@@ -338,8 +357,9 @@ export function buildSurroundingContextForProperty(property: Property): Computed
       peerCandidates.set(peer.name, peer);
     }
   }
-  // Include explicit property.nearbyProjects near the site if not already covered
+  // Include explicit property.nearbyProjects near the site if not already covered (exclude parks/golf handled below)
   (property.nearbyProjects || []).forEach((name, idx) => {
+    if (name.toLowerCase().includes("golf") || name.toLowerCase().includes("park")) return;
     if (!peerCandidates.has(name) && !property.title.toLowerCase().includes(name.toLowerCase())) {
       const ang = (idx * 75 + 35) * (Math.PI / 180);
       const offsetKm = 0.55 + idx * 0.25;
@@ -379,8 +399,8 @@ export function buildSurroundingContextForProperty(property: Property): Computed
     });
   });
 
-  // 2. Add closest Metro, Airport, Railway, and Expressway from VERIFIED_REGIONAL_LANDMARKS
-  const kinds: ContextLandmarkKind[] = ["metro", "expressway", "railway", "airport"];
+  // 2. Add closest Metro, Expressway, Parks/Golf, Railway, and Airport from VERIFIED_REGIONAL_LANDMARKS
+  const kinds: ContextLandmarkKind[] = ["metro", "expressway", "parks", "railway", "airport"];
   for (const kind of kinds) {
     const candidates = VERIFIED_REGIONAL_LANDMARKS.filter((lm) => lm.kind === kind)
       .map((lm) => {
@@ -390,11 +410,13 @@ export function buildSurroundingContextForProperty(property: Property): Computed
       })
       .sort((a, b) => a.score - b.score);
 
-    const maxCount = kind === "metro" || kind === "expressway" ? 2 : 1;
+    const maxCount = kind === "metro" || kind === "expressway" || kind === "parks" ? 2 : 1;
     for (const item of candidates.slice(0, maxCount)) {
       if (item.dist > 140) continue;
+      if (kind === "parks" && item.dist > 12) continue;
       const { label, deg } = compassDirection(originLat, originLng, item.lm.lat, item.lm.lng);
-      const ringRadius = kind === "expressway" ? 260 : kind === "metro" ? 310 : 370;
+      const ringRadius =
+        kind === "parks" ? 232 : kind === "expressway" ? 260 : kind === "metro" ? 310 : 370;
       nodes.push({
         id: item.lm.id,
         name: item.lm.name,
@@ -405,7 +427,7 @@ export function buildSurroundingContextForProperty(property: Property): Computed
         compass: label,
         bearingDeg: deg,
         wgs84: [item.lm.lng, item.lm.lat],
-        horizonLocalM: toHorizonPoint(deg, ringRadius, kind === "airport" ? 26 : 18),
+        horizonLocalM: toHorizonPoint(deg, ringRadius, kind === "airport" ? 26 : kind === "parks" ? 12 : 18),
       });
     }
   }

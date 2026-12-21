@@ -243,6 +243,15 @@ export function buildAerialOverviewScene(
   const beaconPoleGeo = new THREE.CylinderGeometry(0.9, 1.4, 24, 8);
   const airportBeaconMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x104a33, roughness: 0.35 });
   const railBeaconMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x5c3e08, roughness: 0.35 });
+  const golfFairwayGeo = new THREE.CylinderGeometry(42, 46, 1.2, 24);
+  const golfFairwayMat = new THREE.MeshStandardMaterial({ color: 0x2e7d47, roughness: 0.85 });
+  const golfGreenGeo = new THREE.CylinderGeometry(16, 18, 1.6, 20);
+  const golfGreenMat = new THREE.MeshStandardMaterial({ color: 0x45a858, roughness: 0.72 });
+  const golfBunkerGeo = new THREE.CylinderGeometry(7, 8, 1.4, 14);
+  const golfBunkerMat = new THREE.MeshStandardMaterial({ color: 0xe6d6b3, roughness: 0.9 });
+  const golfFlagPoleGeo = new THREE.CylinderGeometry(0.35, 0.45, 16, 8);
+  const golfFlagBannerGeo = new THREE.BoxGeometry(6.5, 3.6, 0.4);
+  const golfFlagMat = new THREE.MeshStandardMaterial({ color: 0xdf5332, emissive: 0x4d1408, roughness: 0.4 });
 
   extraDisposables.push(
     societyMat,
@@ -255,7 +264,16 @@ export function buildAerialOverviewScene(
     metroPierMat,
     beaconPoleGeo,
     airportBeaconMat,
-    railBeaconMat
+    railBeaconMat,
+    golfFairwayGeo,
+    golfFairwayMat,
+    golfGreenGeo,
+    golfGreenMat,
+    golfBunkerGeo,
+    golfBunkerMat,
+    golfFlagPoleGeo,
+    golfFlagBannerGeo,
+    golfFlagMat
   );
 
   let expDrawn = false;
@@ -311,6 +329,21 @@ export function buildAerialOverviewScene(
       );
       pylon.position.set(hx, 12, hz);
       surroundingGroup.add(pylon);
+    } else if (node.kind === 'parks') {
+      const golfGroup = new THREE.Group();
+      golfGroup.position.set(hx, 0, hz);
+      const fairway = new THREE.Mesh(golfFairwayGeo, golfFairwayMat);
+      fairway.position.y = 0.6;
+      const green = new THREE.Mesh(golfGreenGeo, golfGreenMat);
+      green.position.set(8, 0.9, -6);
+      const bunker = new THREE.Mesh(golfBunkerGeo, golfBunkerMat);
+      bunker.position.set(-14, 0.75, 10);
+      const pole = new THREE.Mesh(golfFlagPoleGeo, expMedianMat);
+      pole.position.set(8, 8.8, -6);
+      const flag = new THREE.Mesh(golfFlagBannerGeo, golfFlagMat);
+      flag.position.set(11.2, 15.0, -6);
+      golfGroup.add(fairway, green, bunker, pole, flag);
+      surroundingGroup.add(golfGroup);
     }
   }
   scene.add(surroundingGroup);
@@ -503,8 +536,8 @@ export function buildAerialOverviewScene(
       });
     }
 
-    // Surrounding societies, expressways, metro, airport & railway anchors
-    for (const node of (record.surroundingContext || []).slice(0, 8)) {
+    // Surrounding societies, expressways, metro, parks/golf, airport & railway anchors
+    for (const node of (record.surroundingContext || []).slice(0, 12)) {
       const proj = projectLocalPoint(node.horizonLocalM, width, height);
       out.push({
         id: node.id,
