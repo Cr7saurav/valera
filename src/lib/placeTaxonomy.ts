@@ -274,6 +274,31 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
     heroCaption: "Panchkula, Haryana · Destination dossier (shoot list pending)",
   },
   {
+    slug: "dehradun",
+    name: "Dehradun",
+    state: "Uttarakhand",
+    collections: ["land-and-nature", "commercial"],
+    aliases: ["dehradun", "rajpur road", "jakhan", "mussoorie road"],
+    headline: "Dehradun — Shivalik Foothills, Rajpur Road & Family Legacy",
+    storyLead:
+      "Evaluated along the Rajpur Road, Jakhan, and Mussoorie foothill contour belt — pairing residential villa plots and triple-net high-street hospitality assets with strict Uttarakhand land-ceiling checks.",
+    culturalContextSources: [
+      {
+        label: "Uttarakhand Tourism & Dehradun District Planning Portal",
+        url: "https://dehradun.nic.in/",
+        scopeNote: "Civic & district geography context only; title & MDDA clearances checked per khasra.",
+      },
+    ],
+    approachAndAccessNote:
+      "Connected via Jolly Grant Airport (~45 min), Delhi–Dehradun Elevated Corridor corridor upgrades, and Rajpur Road.",
+    planningAndRestrictionsNote:
+      "MDDA map approval, slope-stability setback, and Uttarakhand Section 154 land-ceiling rules (for out-of-state buyers of agrarian land) checked before purchase.",
+    latitude: 30.3752,
+    longitude: 78.0811,
+    heroImage: "/images/projects/dehradun-rajpur-foothills-plots.jpg",
+    heroCaption: "Dehradun / Rajpur Foothills · Conceptual aerial visual of terraced plots",
+  },
+  {
     slug: "noida",
     name: "Noida",
     state: "Uttar Pradesh",

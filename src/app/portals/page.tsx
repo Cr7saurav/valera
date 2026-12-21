@@ -11,8 +11,8 @@ const PORTAL_DEFS = [
     title: "1. Admin Governance Portal",
     roleLabel: "ADMIN",
     href: "/admin",
-    demoEmail: "admin@valera.in",
-    demoPass: "ValeraAdmin@2026",
+    demoEmail: "admin@theholr.in",
+    demoPass: "HolrAdmin@2026",
     icon: ShieldCheck,
     description:
       "Approve partner-listed properties (`review` -> `published`), publish destinations via CMS, adjust pricing, and oversee platform analytics.",
@@ -22,8 +22,8 @@ const PORTAL_DEFS = [
     title: "2. Customer Portfolio Portal",
     roleLabel: "CUSTOMER",
     href: "/portfolio",
-    demoEmail: "investor@valera.in",
-    demoPass: "Valera@2026",
+    demoEmail: "investor@theholr.in",
+    demoPass: "HolrInvestor@2026",
     icon: Briefcase,
     description:
       "Access saved ROI break-even links, shortlisted land & commercial briefs, walk-through schedules, and holdings.",

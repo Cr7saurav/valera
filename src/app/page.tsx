@@ -68,13 +68,19 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-4">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/land"
                 className="lr-ink-btn inline-flex min-h-[46px] items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold"
               >
                 Explore land
                 <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/find-my-match"
+                className="lr-brass-pill inline-flex min-h-[46px] items-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold"
+              >
+                Find My Match
               </Link>
               <Link
                 href="/destinations/munger"
@@ -130,6 +136,66 @@ export default function HomePage() {
               </figcaption>
             </figure>
           </div>
+        </div>
+      </section>
+
+      {/* SECTION 2A: Discover Your Purpose (Live & Evolve / Farm & Grow / Build a Business) */}
+      <section aria-labelledby="purpose-heading" className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#745834]">
+              Discover Your Purpose
+            </p>
+            <h2 id="purpose-heading" className="font-display mt-1 text-2xl font-semibold text-[#172820] sm:text-3xl">
+              What would you like to create?
+            </h2>
+          </div>
+          <Link href="/compare" className="text-xs font-semibold text-[#745834] underline underline-offset-4">
+            Compare up to 3 holdings side-by-side &rarr;
+          </Link>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            {
+              href: "/land/residential",
+              category: "Category A · Live & Evolve",
+              title: "Residential & Villa Plots",
+              desc: "Freehold plots, retirement sanctuaries, and low-density second homes checked for clear title and approach road.",
+            },
+            {
+              href: "/land/agricultural",
+              category: "Category B · Farm & Grow",
+              title: "Orchards, Farmland & Estates",
+              desc: "Productive bagicha & agricultural estates with explicit zoning disclosures (resident & CLU clarity first).",
+            },
+            {
+              href: "/land/commercial",
+              category: "Category C · Build a Business",
+              title: "Commercial, Retail & Warehousing",
+              desc: "Expressway retail, SEZ offices, and airport-corridor logistics evaluated on yield and exit depth.",
+            },
+          ].map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className="group flex flex-col justify-between rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] p-6 transition hover:border-[#947347]"
+            >
+              <div>
+                <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#745834]">
+                  {card.category}
+                </p>
+                <h3 className="font-display mt-2 text-2xl font-semibold text-[#172820]">
+                  {card.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#4C5851]">{card.desc}</p>
+              </div>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#172820] group-hover:text-[#745834]">
+                Explore collection
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -302,6 +368,44 @@ export default function HomePage() {
                 <p className="mt-1 text-[11px] text-[#4C5851]">Always shown before booking</p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5B: 7-Stage Transparent Ownership Journey */}
+      <section aria-labelledby="ownership-journey-heading" className="border-t border-[#172820]/10 bg-[#FCFAF6] py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-2 pb-6">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#745834]">
+                Ownership Journey
+              </p>
+              <h2 id="ownership-journey-heading" className="font-display mt-1 text-2xl font-semibold text-[#172820] sm:text-3xl">
+                Seven disciplined steps from discovery to exit
+              </h2>
+            </div>
+            <Link href="/legal" className="text-xs font-semibold text-[#745834] underline underline-offset-4">
+              Verification Tiers &amp; FEMA Rules &rarr;
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-4 lg:grid-cols-7">
+            {[
+              { step: "01", name: "Discover", note: "Purpose, city & budget fit" },
+              { step: "02", name: "Evaluate", note: "All-in cash & break-even" },
+              { step: "03", name: "Verify", note: "RERA, mutation & approach" },
+              { step: "04", name: "Visit", note: "Live walk-through & 3D" },
+              { step: "05", name: "Acquire", note: "Clean deed & stamp flow" },
+              { step: "06", name: "Manage", note: "Yield, dues & boundary" },
+              { step: "07", name: "Exit", note: "Buyer depth & net proceeds" },
+            ].map((s) => (
+              <div key={s.step} className="rounded-xl border border-[#172820]/12 bg-[#F7F3EA] p-3.5">
+                <span className="num-tabular text-[10px] font-bold uppercase tracking-widest text-[#947347]">
+                  Step {s.step}
+                </span>
+                <div className="font-display mt-1 text-lg font-semibold text-[#172820]">{s.name}</div>
+                <p className="mt-0.5 text-[11px] text-[#4C5851]">{s.note}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -214,6 +214,53 @@ async function run() {
   assert.equal(partnerSubmit.json.listing.publishStatus, "review", "Partner listing must require Admin review");
   const partnerSlug = partnerSubmit.json.listing.slug;
 
+  // 10. Project HOLR Master Spec Routes (/find-my-match, /compare, /legal, /land/*, /cities/*, /destinations/dehradun, /api/match, /api/concierge)
+  for (const r of [
+    "/find-my-match",
+    "/compare",
+    "/legal",
+    "/our-story",
+    "/roi-lab",
+    "/emi-calculator",
+    "/land/residential",
+    "/land/agricultural",
+    "/land/commercial",
+    "/cities/noida",
+    "/cities/munger",
+    "/cities/dehradun",
+    "/destinations/dehradun",
+  ]) {
+    const res = await request(r);
+    assert.equal(res.status, 200, `Expected 200 for route ${r}, got ${res.status}`);
+  }
+
+  const holrAdmin = await request("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "admin@theholr.in", password: "HolrAdmin@2026" }),
+  });
+  assert.equal(holrAdmin.status, 200, "New HOLR admin credential must log in cleanly");
+
+  const matchRes = await request("/api/match", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      goal: "agriculture",
+      totalBudgetInr: 15_000_000,
+      residencyStatus: "nri-oci",
+    }),
+  });
+  assert.equal(matchRes.status, 200);
+  assert.ok(matchRes.json.femaDisclosure && matchRes.json.femaDisclosure.includes("FEMA"));
+
+  const conciergeRes = await request("/api/concierge", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query: "Compare Jewar and Noida for 5-year holding" }),
+  });
+  assert.equal(conciergeRes.status, 200);
+  assert.ok(Array.isArray(conciergeRes.json.recommendations));
+
   // Clean up test rows directly in SQLite so DB remains pristine
   const db = new DatabaseSync(DB_PATH);
   db.prepare("DELETE FROM inquiries WHERE email = ?").run(testEmail);
@@ -222,7 +269,7 @@ async function run() {
   db.prepare("DELETE FROM properties WHERE slug = ?").run(partnerSlug);
   db.close();
 
-  console.log("ALL 8 E2E CONTRACT JOURNEYS PASSED cleanly!");
+  console.log("ALL 10 E2E CONTRACT JOURNEYS PASSED cleanly!");
 }
 
 run().catch((err) => {
