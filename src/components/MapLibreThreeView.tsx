@@ -291,7 +291,7 @@ export default function MapLibreThreeView({
           zoom: isMobileViewport ? 16.05 : 16.35,
           pitch: 55,
           bearing: initialBearing,
-          minZoom: 11.5,
+          minZoom: 9.0,
           maxZoom: 19.6,
           maxPitch: 74,
           canvasContextAttributes: { antialias: true },
@@ -669,16 +669,27 @@ export default function MapLibreThreeView({
       ? record.pois.filter(
           (p) => activePoiCategory === 'all' || p.category === activePoiCategory
         )
-      : record.pois.slice(0, 1);
+      : record.pois.slice(0, 6);
+
+    const catColor: Record<string, string> = {
+      society: '#E2C188',
+      metro: '#38BDF8',
+      airport: '#34D399',
+      railway: '#FBBF24',
+      expressway: '#FB923C',
+      transit: '#38BDF8',
+      parks: '#4ADE80',
+    };
 
     for (const poi of visiblePois) {
+      const dotHex = catColor[poi.category] || '#d6b47c';
       const el = document.createElement('button');
       el.type = 'button';
       el.className =
-        'group flex items-center gap-1.5 rounded-full border border-[#d6b47c]/55 bg-[#0f1713]/90 px-2.5 py-1 text-[10px] font-medium text-[#f4f1ea] shadow-lg backdrop-blur-md transition hover:border-[#d6b47c] hover:bg-[#17231d]';
-      el.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-[#d6b47c]"></span><span>${poi.name}</span>${
+        'group flex items-center gap-1.5 rounded-full border border-[#d6b47c]/55 bg-[#0f1713]/92 px-2.5 py-1 text-[10px] font-medium text-[#f4f1ea] shadow-lg backdrop-blur-md transition hover:border-[#d6b47c] hover:bg-[#17231d]';
+      el.innerHTML = `<span style="background:${dotHex}" class="h-2 w-2 rounded-full shrink-0"></span><span class="uppercase text-[8.5px] opacity-75">${poi.category}</span><span>${poi.name}</span>${
         poi.distanceLabel
-          ? `<span class="text-[#d6b47c]/85">${poi.distanceLabel}</span>`
+          ? `<span class="text-[#d6b47c]/90">${poi.distanceLabel}</span>`
           : ''
       }`;
       el.addEventListener('click', (e) => {
@@ -686,7 +697,7 @@ export default function MapLibreThreeView({
         onInspectPOI?.(poi);
         map.flyTo({
           center: [poi.wgs84[0], poi.wgs84[1]],
-          zoom: Math.max(map.getZoom(), 15.2),
+          zoom: poi.category === 'airport' || poi.category === 'railway' ? 12.2 : Math.max(map.getZoom(), 14.8),
           pitch: 50,
           duration: reducedMotion ? 0 : 650,
         });

@@ -78,8 +78,13 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/admin" className="hover:text-[#C5A373]">
-                    Editorial &amp; CRM Portal
+                  <Link href="/portals" className="hover:text-[#C5A373]">
+                    4 Portals (Admin / CRM / Partner)
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/partner" className="hover:text-[#C5A373]">
+                    Broker &amp; Owner Listing Desk
                   </Link>
                 </li>
               </ul>

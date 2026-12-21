@@ -171,11 +171,55 @@ async function run() {
   const destPage = await request(`/destinations/${testDestSlug}`);
   assert.equal(destPage.status, 200, "New CMS destination must immediately resolve dynamically");
 
+  // 9. Verify 4 Portals (/portals, /crm, /partner) + Partner submission -> Admin publish flow
+  const portalsPage = await request("/portals");
+  assert.equal(portalsPage.status, 200);
+  const crmLogin = await request("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "crm@theholr.in", password: "CrmDesk@2026" }),
+  });
+  assert.equal(crmLogin.status, 200);
+  const crmCookie = crmLogin.headers.get("set-cookie")?.split(";")[0] || "";
+  const crmLeads = await request("/api/admin/leads", { headers: { Cookie: crmCookie } });
+  assert.equal(crmLeads.status, 200, "CRM role must access CRM leads desk");
+  const crmAdminBlock = await request("/api/admin/properties", { headers: { Cookie: crmCookie } });
+  assert.equal(crmAdminBlock.status, 403, "CRM role must NOT alter Admin property controls");
+
+  const partnerLogin = await request("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "partner@theholr.in", password: "Partner@2026" }),
+  });
+  assert.equal(partnerLogin.status, 200);
+  const partnerCookie = partnerLogin.headers.get("set-cookie")?.split(";")[0] || "";
+  const partnerSubmit = await request("/api/partner/properties", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: partnerCookie },
+    body: JSON.stringify({
+      title: "Partner E2E Verification Plot",
+      assetClass: "Plot",
+      city: "Noida",
+      state: "Uttar Pradesh",
+      microMarket: "Sector 150 Belt",
+      latitude: 28.423,
+      longitude: 77.49,
+      areaDisplay: "150 sq.yd",
+      minInvestmentInr: 6_500_000,
+      nearbyProjectsText: "Godrej Nest, Ace Parkway",
+      gallery: [{ angle: "Frontage", url: "/images/luxmi-raadha-land-aerial.jpg", caption: "Frontage" }],
+    }),
+  });
+  assert.equal(partnerSubmit.status, 201);
+  assert.equal(partnerSubmit.json.listing.publishStatus, "review", "Partner listing must require Admin review");
+  const partnerSlug = partnerSubmit.json.listing.slug;
+
   // Clean up test rows directly in SQLite so DB remains pristine
   const db = new DatabaseSync(DB_PATH);
   db.prepare("DELETE FROM inquiries WHERE email = ?").run(testEmail);
   db.prepare("DELETE FROM roi_scenarios WHERE share_token = ?").run(token);
   db.prepare("DELETE FROM destinations WHERE slug = ?").run(testDestSlug);
+  db.prepare("DELETE FROM properties WHERE slug = ?").run(partnerSlug);
   db.close();
 
   console.log("ALL 8 E2E CONTRACT JOURNEYS PASSED cleanly!");

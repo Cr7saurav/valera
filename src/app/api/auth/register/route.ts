@@ -14,6 +14,10 @@ export async function POST(req: NextRequest) {
     const phone = String(body.phone || "").trim();
     const city = String(body.city || "").trim();
     const password = String(body.password || "");
+    const rawRole = String(body.role || "investor").trim().toLowerCase();
+    // Never permit self-registration as admin or crm
+    const assignedRole: "investor" | "broker" | "owner" =
+      rawRole === "broker" ? "broker" : rawRole === "owner" ? "owner" : "investor";
 
     if (!name || !email || password.length < 6) {
       return NextResponse.json(
@@ -35,7 +39,7 @@ export async function POST(req: NextRequest) {
       .prepare(
         "INSERT INTO users (name, email, phone, city, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)"
       )
-      .run(name, email, phone, city, hashPassword(password), "investor");
+      .run(name, email, phone, city, hashPassword(password), assignedRole);
 
     const user = {
       id: Number(res.lastInsertRowid),
@@ -43,7 +47,7 @@ export async function POST(req: NextRequest) {
       email,
       phone,
       city,
-      role: "investor" as const,
+      role: assignedRole,
     };
 
     const token = createSessionToken(user);

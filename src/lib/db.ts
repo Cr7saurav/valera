@@ -11,6 +11,7 @@ import type {
   ConnectivityPoint,
   FloorPlanVariant,
   Property,
+  PropertyGalleryAngle,
   PublishStatus,
   RiskTier,
   SeedPropertyInput,
@@ -239,6 +240,10 @@ function initSchema(db: DatabaseSync) {
   ensureColumn(db, "properties", "parcel_subtype", "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, "properties", "checked_date", "TEXT NOT NULL DEFAULT '2026-12-19'");
   ensureColumn(db, "properties", "uncertainty_note", "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, "properties", "gallery_json", "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(db, "properties", "site_map_url", "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, "properties", "submitted_by_user_id", "INTEGER");
+  ensureColumn(db, "properties", "owner_or_broker_org", "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, "inquiries", "city", "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, "inquiries", "investment_goal", "TEXT NOT NULL DEFAULT 'Wealth & Appreciation'");
   ensureColumn(db, "inquiries", "financing_mode", "TEXT NOT NULL DEFAULT 'Bank Loan / Flexible'");
@@ -2864,7 +2869,7 @@ function seedDatabase(db: DatabaseSync) {
 
   if (!adminUser) {
     db.prepare(
-      "INSERT INTO users (name, email, phone, city, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)"
+      "INSERT OR IGNORE INTO users (name, email, phone, city, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)"
     ).run(
       "Valera Desk Director",
       "admin@valera.in",
@@ -2872,6 +2877,42 @@ function seedDatabase(db: DatabaseSync) {
       "Sector 144 Noida",
       hashPassword("ValeraAdmin@2026"),
       "admin"
+    );
+  }
+
+  // Seed CRM Desk Advisor account for /crm portal
+  const crmUser = db
+    .prepare("SELECT id FROM users WHERE email = ?")
+    .get("crm@theholr.in") as { id: number } | undefined;
+
+  if (!crmUser) {
+    db.prepare(
+      "INSERT OR IGNORE INTO users (name, email, phone, city, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(
+      "Rohan Deshmukh (CRM Desk)",
+      "crm@theholr.in",
+      "+91 120 441 4411",
+      "Sector 144 Noida",
+      hashPassword("CrmDesk@2026"),
+      "crm"
+    );
+  }
+
+  // Seed Verified Broker / Property Owner account for /partner portal
+  const partnerUser = db
+    .prepare("SELECT id FROM users WHERE email = ?")
+    .get("partner@theholr.in") as { id: number } | undefined;
+
+  if (!partnerUser) {
+    db.prepare(
+      "INSERT OR IGNORE INTO users (name, email, phone, city, password_hash, role) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(
+      "Vikram Singh (Verified Partner)",
+      "partner@theholr.in",
+      "+91 98100 77440",
+      "Munger & Noida",
+      hashPassword("Partner@2026"),
+      "broker"
     );
   }
 
@@ -3001,6 +3042,7 @@ export function mapPropertyRow(row: Record<string, unknown>): Property {
   let connectivity: ConnectivityPoint[] = [];
   let upcomingProjects: UpcomingCatalyst[] = [];
   let floorPlans: FloorPlanVariant[] = [];
+  let gallery: PropertyGalleryAngle[] = [];
   try {
     highlights = JSON.parse(String(row.highlights_json || "[]"));
   } catch {
@@ -3025,6 +3067,11 @@ export function mapPropertyRow(row: Record<string, unknown>): Property {
     floorPlans = JSON.parse(String(row.floor_plans_json || "[]"));
   } catch {
     floorPlans = [];
+  }
+  try {
+    gallery = JSON.parse(String(row.gallery_json || "[]"));
+  } catch {
+    gallery = [];
   }
 
   return {
@@ -3076,6 +3123,10 @@ export function mapPropertyRow(row: Record<string, unknown>): Property {
     parcelSubtype: String(row.parcel_subtype || ""),
     checkedDate: String(row.checked_date || "2026-12-19"),
     uncertaintyNote: String(row.uncertainty_note || ""),
+    gallery,
+    siteMapUrl: String(row.site_map_url || ""),
+    submittedByUserId: row.submitted_by_user_id ? Number(row.submitted_by_user_id) : null,
+    ownerOrBrokerOrg: String(row.owner_or_broker_org || ""),
     createdAt: String(row.created_at),
   };
 }

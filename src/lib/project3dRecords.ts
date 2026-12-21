@@ -1,4 +1,8 @@
 import { CANARY_TOWERS } from './canary3dData';
+import {
+  buildSurroundingContextForProperty,
+  type ComputedSurroundingNode,
+} from './geoContextNetwork';
 import { getProject3DProfile, type Project3DProfile } from './project3dCatalog';
 import type { Property } from './types';
 
@@ -72,7 +76,18 @@ export interface TwinCalibrationCheck {
 export interface TwinPoiItem {
   id: string;
   name: string;
-  category: 'transit' | 'retail' | 'parks' | 'dining' | 'health' | 'sports';
+  category:
+    | 'society'
+    | 'metro'
+    | 'airport'
+    | 'railway'
+    | 'expressway'
+    | 'transit'
+    | 'retail'
+    | 'parks'
+    | 'dining'
+    | 'health'
+    | 'sports';
   wgs84: [number, number]; // [lng, lat]
   distanceLabel: string;
   sourceNote: string;
@@ -119,6 +134,7 @@ export interface PropertyDigitalTwinRecord {
   /** Explicit gate & internal access road strip widths inside site boundary only. */
   accessGatesLocalM: [number, number][];
   pois: TwinPoiItem[];
+  surroundingContext?: ComputedSurroundingNode[];
   capabilities: {
     supportsTowers: boolean;
     supportsFloors: boolean;
@@ -505,18 +521,44 @@ function buildSkylineAeroRecord(property: Property, profile: Project3DProfile): 
   };
 }
 
+function attachSurroundings(
+  property: Property,
+  base: PropertyDigitalTwinRecord,
+): PropertyDigitalTwinRecord {
+  const surroundingContext = buildSurroundingContextForProperty(property);
+  const existingNames = new Set(base.pois.map((p) => p.name.toLowerCase()));
+  const enrichedPois: TwinPoiItem[] = [
+    ...surroundingContext
+      .filter((s) => !existingNames.has(s.name.toLowerCase()))
+      .map((s) => ({
+        id: s.id,
+        name: s.name,
+        category: s.kind as TwinPoiItem['category'],
+        wgs84: s.wgs84,
+        distanceLabel: s.distanceLabel,
+        sourceNote: s.detail,
+      })),
+    ...base.pois,
+  ];
+  return {
+    ...base,
+    pois: enrichedPois,
+    surroundingContext,
+  };
+}
+
 /** Generic reusable data-driven adapter converting any remaining VALERA Property into a typed metric Twin Record. */
 export function getPropertyDigitalTwinRecord(property: Property): PropertyDigitalTwinRecord {
   const profile = getProject3DProfile(property);
   if (property.slug === 'ats-pious-orchards-sector-150-noida') {
-    return buildPiousOrchardsRecord(property, profile);
+    return attachSurroundings(property, buildPiousOrchardsRecord(property, profile));
   }
   if (
     property.slug === 'maxpine-skyline-aero-homes-jattari-jewar' ||
     property.assetClass === 'Plot' ||
     property.assetClass === 'Agriculture Land'
   ) {
-    return buildSkylineAeroRecord(property, profile);
+    return attachSurroundings(property, buildSkylineAeroRecord(property, profile));
   }
 
   const origin = {
@@ -597,7 +639,7 @@ export function getPropertyDigitalTwinRecord(property: Property): PropertyDigita
   }
 
   const [camE, camS] = rotateLocalSitePoint(-135, 118, bearingDeg);
-  return {
+  const genericRecord: PropertyDigitalTwinRecord = {
     slug: property.slug,
     projectTitle: property.title,
     shortTitle: property.title.split('—')[0].trim(),
@@ -654,4 +696,5 @@ export function getPropertyDigitalTwinRecord(property: Property): PropertyDigita
     },
     profile,
   };
+  return attachSurroundings(property, genericRecord);
 }

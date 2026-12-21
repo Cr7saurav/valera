@@ -17,8 +17,8 @@ export async function GET() {
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
-    if (user.role !== "admin") {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+    if (user.role !== "admin" && user.role !== "crm") {
+      return NextResponse.json({ error: "CRM or Admin access required" }, { status: 403 });
     }
 
     const db = getDb();
@@ -114,8 +114,8 @@ export async function PATCH(req: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
-    if (user.role !== "admin") {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+    if (user.role !== "admin" && user.role !== "crm") {
+      return NextResponse.json({ error: "CRM or Admin access required" }, { status: 403 });
     }
 
     const body = await req.json();
@@ -163,8 +163,8 @@ export async function DELETE(req: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
-    if (user.role !== "admin") {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+    if (user.role !== "admin" && user.role !== "crm") {
+      return NextResponse.json({ error: "CRM or Admin access required" }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);

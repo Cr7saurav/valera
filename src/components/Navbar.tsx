@@ -97,14 +97,38 @@ export function Navbar() {
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#947347]/50 bg-[#172820] px-3 py-1.5 text-xs font-medium !text-[#FCFAF6] hover:bg-[#21362c]"
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-[#C5A373]" />
-                <span className="hidden sm:inline">CMS / CRM</span>
+                <span className="hidden sm:inline">Admin</span>
+              </Link>
+            )}
+            {(user?.role === "crm" || user?.role === "admin") && (
+              <Link
+                href="/crm"
+                className="hidden min-h-[38px] items-center rounded-full border border-[#947347]/45 bg-[#F7F3EA] px-3 py-1.5 text-xs font-semibold text-[#172820] hover:border-[#172820] sm:inline-flex"
+              >
+                CRM Desk
+              </Link>
+            )}
+            {(user?.role === "broker" || user?.role === "owner" || user?.role === "admin") && (
+              <Link
+                href="/partner"
+                className="hidden min-h-[38px] items-center rounded-full border border-[#947347]/45 bg-[#F7F3EA] px-3 py-1.5 text-xs font-semibold text-[#172820] hover:border-[#172820] sm:inline-flex"
+              >
+                List Property
               </Link>
             )}
 
             {user ? (
               <div className="flex items-center gap-1.5">
                 <Link
-                  href="/portfolio"
+                  href={
+                    user.role === "crm"
+                      ? "/crm"
+                      : user.role === "broker" || user.role === "owner"
+                      ? "/partner"
+                      : user.role === "admin"
+                      ? "/admin"
+                      : "/portfolio"
+                  }
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#172820]/18 bg-[#F7F3EA] px-3 py-1.5 text-xs font-medium text-[#172820] hover:border-[#947347]"
                 >
                   <UserIcon className="h-3.5 w-3.5 text-[#947347]" />
@@ -121,14 +145,22 @@ export function Navbar() {
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#172820]/20 bg-[#F7F3EA] px-3 py-1.5 text-xs font-medium text-[#172820] transition hover:border-[#947347]"
-              >
-                <LogIn className="h-3.5 w-3.5 text-[#947347]" />
-                <span>Sign in</span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href="/portals"
+                  className="hidden min-h-[38px] items-center rounded-full border border-[#947347]/40 bg-[#F7F3EA] px-3 py-1.5 text-xs font-semibold text-[#172820] hover:border-[#172820] sm:inline-flex"
+                >
+                  4 Portals
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setAuthOpen(true)}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#172820]/20 bg-[#F7F3EA] px-3 py-1.5 text-xs font-medium text-[#172820] transition hover:border-[#947347]"
+                >
+                  <LogIn className="h-3.5 w-3.5 text-[#947347]" />
+                  <span>Sign in</span>
+                </button>
+              </div>
             )}
           </div>
         </div>

@@ -150,6 +150,11 @@ export function Property3DExplorer({
 
   const nearbyCounts = useMemo<Record<Exclude<NearbyCategory, 'all'>, number>>(() => {
     const counts: Record<Exclude<NearbyCategory, 'all'>, number> = {
+      society: 0,
+      metro: 0,
+      expressway: 0,
+      railway: 0,
+      airport: 0,
       dining: 0,
       shopping: 0,
       transit: 0,
@@ -653,12 +658,26 @@ export function Property3DExplorer({
         />
       )}
 
-      {/* 2. Aerial Projected Anchors: Strictly Project Label + <= 2 Priority Anchors */}
+      {/* 2. Aerial Projected Anchors: Project Label + Priority Points + 3D Surroundings (Societies/Metro/Airport/Rail/Expressway) */}
       {mainMode === 'aerial' && !aerialWebglFailed && (
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
           {projectedAnchors.map((anchor) => {
             if (!anchor.visible) return null;
             const isHero = anchor.id === 'hero';
+            const cat = anchor.category || 'site';
+            if (!isHero && nearbyCategory !== 'all' && cat !== 'site' && cat !== nearbyCategory) {
+              return null;
+            }
+            const badgeColor =
+              cat === 'metro'
+                ? 'bg-sky-400'
+                : cat === 'airport'
+                ? 'bg-emerald-400'
+                : cat === 'railway'
+                ? 'bg-amber-400'
+                : cat === 'expressway'
+                ? 'bg-orange-400'
+                : 'bg-[#D6B47C]';
             return (
               <div
                 key={anchor.id}
@@ -678,8 +697,11 @@ export function Property3DExplorer({
                     <div className="h-2 w-2 rounded-full border border-[#0d1511] bg-[#D6B47C]" />
                   </div>
                 ) : (
-                  <div className="hidden items-center gap-1.5 rounded-full border border-white/20 bg-[#0d1511]/80 px-2.5 py-0.5 text-[9.5px] font-medium text-[#f4f1ea]/90 shadow backdrop-blur-md sm:flex">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#D6B47C]" />
+                  <div className="hidden items-center gap-1.5 rounded-full border border-white/25 bg-[#0d1511]/88 px-2.5 py-0.5 text-[9.5px] font-medium text-[#f4f1ea] shadow backdrop-blur-md sm:flex">
+                    <span className={`h-1.5 w-1.5 rounded-full ${badgeColor}`} />
+                    {cat !== 'site' && (
+                      <span className="text-[8px] font-bold uppercase text-[#D6B47C]">{cat}</span>
+                    )}
                     <span>{anchor.label}</span>
                   </div>
                 )}
@@ -902,7 +924,7 @@ export function Property3DExplorer({
         )}
       </div>
 
-      {/* 8. Bottom Center Nearby Category Dock (Desktop/3D Map mode) */}
+      {/* 8. Bottom Center Nearby Category Dock (Works on Aerial 3D & 3D Map) */}
       <div className="hidden md:block">
         <GenplanNearbyDock
           isOpen={isNearbyOpen}
@@ -910,9 +932,6 @@ export function Property3DExplorer({
             const next = !isNearbyOpen;
             setIsNearbyOpen(next);
             setActivePoi(null);
-            if (next && mainMode !== '3dmap') {
-              setMainMode('3dmap');
-            }
           }}
           radiusKm={nearbyRadiusKm}
           onRadiusChange={setNearbyRadiusKm}

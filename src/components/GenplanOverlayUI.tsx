@@ -26,7 +26,19 @@ import {
 } from 'lucide-react';
 
 export type GenplanMainMode = 'aerial' | '3dmap';
-export type NearbyCategory = 'all' | 'transit' | 'shopping' | 'parks' | 'dining' | 'health' | 'sports';
+export type NearbyCategory =
+  | 'all'
+  | 'society'
+  | 'metro'
+  | 'expressway'
+  | 'railway'
+  | 'airport'
+  | 'transit'
+  | 'shopping'
+  | 'parks'
+  | 'dining'
+  | 'health'
+  | 'sports';
 
 export interface ProjectedAerialPin {
   id: string;
@@ -571,13 +583,13 @@ export function GenplanNearbyDock({
   counts: Record<Exclude<NearbyCategory, 'all'>, number>;
 }) {
   const leftCats: { id: Exclude<NearbyCategory, 'all'>; label: string; icon: React.ReactNode }[] = [
-    { id: 'dining', label: 'Dining', icon: <Coffee className="h-3 w-3" /> },
-    { id: 'shopping', label: 'Retail', icon: <ShoppingBag className="h-3 w-3" /> },
-    { id: 'transit', label: 'Transit', icon: <TrainFront className="h-3 w-3" /> },
+    { id: 'society', label: 'Societies', icon: <Building2 className="h-3 w-3" /> },
+    { id: 'metro', label: 'Metro', icon: <TrainFront className="h-3 w-3" /> },
+    { id: 'expressway', label: 'Expressway', icon: <Compass className="h-3 w-3" /> },
   ];
   const rightCats: { id: Exclude<NearbyCategory, 'all'>; label: string; icon: React.ReactNode }[] = [
-    { id: 'health', label: 'Health', icon: <HeartPulse className="h-3 w-3" /> },
-    { id: 'sports', label: 'Sports', icon: <Dumbbell className="h-3 w-3" /> },
+    { id: 'railway', label: 'Railway', icon: <TrainFront className="h-3 w-3" /> },
+    { id: 'airport', label: 'Airport', icon: <Plane className="h-3 w-3" /> },
     { id: 'parks', label: 'Parks', icon: <Trees className="h-3 w-3" /> },
   ];
 

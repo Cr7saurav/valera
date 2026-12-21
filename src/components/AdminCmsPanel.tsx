@@ -234,9 +234,14 @@ export function AdminCmsPanel() {
 
       {/* Inventory Status & Price Editor */}
       <div className="rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] p-6">
-        <h3 className="font-display text-2xl font-semibold text-[#172820]">
-          Parcel Publish Status &amp; Price Controls ({properties.length})
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-2xl font-semibold text-[#172820]">
+            Parcel Publish Status &amp; Partner Review Queue ({properties.length})
+          </h3>
+          <span className="rounded-full bg-[#EFE8DA] px-3 py-1 text-[11px] font-semibold text-[#745834]">
+            Pending Review: {properties.filter((x) => x.publishStatus === "review").length}
+          </span>
+        </div>
         <div className="mt-4 max-h-[440px] space-y-2.5 overflow-y-auto pr-1">
           {properties.map((p) => (
             <div
@@ -244,12 +249,29 @@ export function AdminCmsPanel() {
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#172820]/12 bg-[#F7F3EA] p-3 text-xs"
             >
               <div className="min-w-[220px] flex-1">
-                <p className="font-semibold text-[#172820]">{p.title}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-semibold text-[#172820]">{p.title}</p>
+                  {p.publishStatus === "review" && (
+                    <span className="rounded-full bg-[#8C5A10]/15 px-2 py-0.5 text-[10px] font-semibold text-[#8C5A10]">
+                      Partner Submission
+                    </span>
+                  )}
+                </div>
                 <p className="text-[11px] text-[#4C5851]">
                   {p.assetClass} · {p.city} · Current: {formatInrCompact(p.minInvestmentInr)}
+                  {p.ownerOrBrokerOrg ? ` · By ${p.ownerOrBrokerOrg}` : ""}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                {p.publishStatus === "review" && (
+                  <button
+                    type="button"
+                    onClick={() => updateProperty(p.id, { publishStatus: "published" })}
+                    className="min-h-[36px] rounded bg-[#17634B] px-3 text-[11px] font-semibold text-[#FCFAF6]"
+                  >
+                    Approve &amp; Publish
+                  </button>
+                )}
                 <input
                   type="number"
                   aria-label={`Price in INR for ${p.title}`}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { X, ShieldCheck, Sparkles, Loader2 } from "lucide-react";
 import type { User } from "@/lib/types";
@@ -109,11 +110,35 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
           type="button"
           disabled={loading}
           onClick={handleDemoLogin}
-          className="mb-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#D9B664]/45 bg-[#D9B664]/10 px-4 py-2.5 text-xs font-semibold text-[#E6CA82] transition hover:bg-[#D9B664]/20 disabled:opacity-60"
+          className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#D9B664]/45 bg-[#D9B664]/10 px-4 py-2.5 text-xs font-semibold text-[#E6CA82] transition hover:bg-[#D9B664]/20 disabled:opacity-60"
         >
           <Sparkles className="h-4 w-4" />
-          1-Click Demo Investor Login (Aarav Mehta)
+          1-Click Demo Customer Login (Aarav Mehta)
         </button>
+
+        <div className="mb-4 grid grid-cols-3 gap-1.5 text-center text-[11px] font-semibold">
+          <Link
+            href="/partner"
+            onClick={onClose}
+            className="rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-[#E2C188] hover:border-[#E2C188]"
+          >
+            Broker / Owner
+          </Link>
+          <Link
+            href="/crm"
+            onClick={onClose}
+            className="rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-[#E2C188] hover:border-[#E2C188]"
+          >
+            CRM Desk
+          </Link>
+          <Link
+            href="/admin"
+            onClick={onClose}
+            className="rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-[#E2C188] hover:border-[#E2C188]"
+          >
+            Admin
+          </Link>
+        </div>
 
         <div className="mb-4 flex items-center gap-3">
           <div className="h-px flex-1 bg-white/10" />

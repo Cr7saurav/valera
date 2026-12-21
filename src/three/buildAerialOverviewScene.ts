@@ -10,6 +10,7 @@ export interface ProjectedAerialAnchor {
   id: string;
   label: string;
   subtitle?: string;
+  category?: string;
   x: number;
   y: number;
   visible: boolean;
@@ -220,6 +221,97 @@ export function buildAerialOverviewScene(
     extraDisposables.push(roadMat, roadGeo, medianGeo, medianMat);
   }
 
+  // Render 3D Neighbouring Societies, Expressways, Metro Viaducts & Transit Beacons around parcel
+  const surroundingGroup = new THREE.Group();
+  const societyMat = new THREE.MeshStandardMaterial({
+    color: 0xc2b9a7,
+    roughness: 0.78,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.82,
+  });
+  const socGeo1 = new THREE.BoxGeometry(22, 34, 16);
+  const socGeo2 = new THREE.BoxGeometry(18, 26, 18);
+  const socBaseGeo = new THREE.BoxGeometry(64, 1.4, 52);
+  const socBaseMat = new THREE.MeshStandardMaterial({ color: 0x455344, roughness: 0.92 });
+  const expAsphaltMat = new THREE.MeshStandardMaterial({ color: 0x2f3338, roughness: 0.9 });
+  const expMedianMat = new THREE.MeshStandardMaterial({ color: 0xd6b47c, roughness: 0.65 });
+  const metroPierMat = new THREE.MeshStandardMaterial({ color: 0x6ea8c7, roughness: 0.45, metalness: 0.2 });
+  const beaconPoleGeo = new THREE.CylinderGeometry(0.9, 1.4, 24, 8);
+  const airportBeaconMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x104a33, roughness: 0.35 });
+  const railBeaconMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x5c3e08, roughness: 0.35 });
+
+  extraDisposables.push(
+    societyMat,
+    socGeo1,
+    socGeo2,
+    socBaseGeo,
+    socBaseMat,
+    expAsphaltMat,
+    expMedianMat,
+    metroPierMat,
+    beaconPoleGeo,
+    airportBeaconMat,
+    railBeaconMat
+  );
+
+  let expDrawn = false;
+  let metroDrawn = false;
+  for (const node of record.surroundingContext || []) {
+    const [hx, , hz] = node.horizonLocalM;
+    if (node.kind === 'society') {
+      const cluster = new THREE.Group();
+      cluster.position.set(hx, 0, hz);
+      cluster.rotation.y = (node.bearingDeg * Math.PI) / 180;
+      const pad = new THREE.Mesh(socBaseGeo, socBaseMat);
+      pad.position.y = 0.7;
+      cluster.add(pad);
+      const b1 = new THREE.Mesh(socGeo1, societyMat);
+      b1.position.set(-14, 17, -6);
+      const b2 = new THREE.Mesh(socGeo2, societyMat);
+      b2.position.set(14, 13, 8);
+      cluster.add(b1, b2);
+      surroundingGroup.add(cluster);
+    } else if (node.kind === 'expressway' && !expDrawn) {
+      expDrawn = true;
+      const expGroup = new THREE.Group();
+      expGroup.position.set(hx * 0.75, 0.2, hz * 0.75);
+      expGroup.rotation.y = ((node.bearingDeg + 90) * Math.PI) / 180;
+      const roadGeo = new THREE.BoxGeometry(24, 0.6, 1100);
+      const road = new THREE.Mesh(roadGeo, expAsphaltMat);
+      const divGeo = new THREE.BoxGeometry(1.4, 0.9, 1100);
+      const div = new THREE.Mesh(divGeo, expMedianMat);
+      expGroup.add(road, div);
+      surroundingGroup.add(expGroup);
+      extraDisposables.push(roadGeo, divGeo);
+    } else if (node.kind === 'metro' && !metroDrawn) {
+      metroDrawn = true;
+      const metroGroup = new THREE.Group();
+      metroGroup.position.set(hx * 0.85, 0, hz * 0.85);
+      metroGroup.rotation.y = ((node.bearingDeg + 90) * Math.PI) / 180;
+      const beamGeo = new THREE.BoxGeometry(6.5, 2.4, 900);
+      const beam = new THREE.Mesh(beamGeo, metroPierMat);
+      beam.position.y = 14;
+      metroGroup.add(beam);
+      const pierGeo = new THREE.CylinderGeometry(1.4, 1.8, 14, 8);
+      for (let z = -360; z <= 360; z += 90) {
+        const pier = new THREE.Mesh(pierGeo, metroPierMat);
+        pier.position.set(0, 7, z);
+        metroGroup.add(pier);
+      }
+      surroundingGroup.add(metroGroup);
+      extraDisposables.push(beamGeo, pierGeo);
+    } else if (node.kind === 'airport' || node.kind === 'railway') {
+      const pylon = new THREE.Mesh(
+        beaconPoleGeo,
+        node.kind === 'airport' ? airportBeaconMat : railBeaconMat
+      );
+      pylon.position.set(hx, 12, hz);
+      surroundingGroup.add(pylon);
+    }
+  }
+  scene.add(surroundingGroup);
+
   // Smooth camera transition target when focusing or resetting
   const desiredCamPos = new THREE.Vector3().copy(camera.position);
   const desiredTarget = new THREE.Vector3().copy(controls.target);
@@ -396,13 +488,26 @@ export function buildAerialOverviewScene(
       ...heroProj,
     });
 
-    // Prompt strict rule: project label + at most two priority points by default
+    // Prompt strict rule: project label + at most two priority points + top surrounding society/transit beacons
     for (const anchor of record.priorityAnchors.slice(0, 2)) {
       const proj = projectLocalPoint(anchor.localPosM, width, height);
       out.push({
         id: anchor.id,
         label: anchor.label,
         subtitle: anchor.subtitle,
+        category: 'site',
+        ...proj,
+      });
+    }
+
+    // Surrounding societies, expressways, metro, airport & railway anchors
+    for (const node of (record.surroundingContext || []).slice(0, 8)) {
+      const proj = projectLocalPoint(node.horizonLocalM, width, height);
+      out.push({
+        id: node.id,
+        label: `${node.name} (${node.distanceLabel})`,
+        subtitle: node.detail,
+        category: node.kind,
         ...proj,
       });
     }

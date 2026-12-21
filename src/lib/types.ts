@@ -21,6 +21,13 @@ export interface UpcomingCatalyst {
   impact: string;
 }
 
+export interface PropertyGalleryAngle {
+  angle: "Frontage" | "Aerial" | "Approach Road" | "Site Map" | "Floor Plan" | "Lobby / Interior";
+  url: string;
+  caption: string;
+  provenance: string;
+}
+
 export interface FloorPlanVariant {
   label: string;
   area: string;
@@ -80,6 +87,10 @@ export interface Property {
   parcelSubtype?: string;
   checkedDate?: string;
   uncertaintyNote?: string;
+  gallery?: PropertyGalleryAngle[];
+  siteMapUrl?: string;
+  submittedByUserId?: number | null;
+  ownerOrBrokerOrg?: string;
   createdAt: string;
 }
 
@@ -170,13 +181,15 @@ export interface LocationHub {
   zoom: number;
 }
 
+export type UserRole = "investor" | "admin" | "crm" | "broker" | "owner";
+
 export interface User {
   id: number;
   name: string;
   email: string;
   phone?: string;
   city?: string;
-  role: "investor" | "admin";
+  role: UserRole;
   createdAt: string;
 }
 

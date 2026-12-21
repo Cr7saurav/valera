@@ -9,6 +9,7 @@ import { buildProjectYearlyHistoryAndForecast } from "@/lib/roiWealthEngine";
 import type { Property } from "@/lib/types";
 import { DynamicPropertyMap } from "./DynamicPropertyMap";
 import { Property3DExplorer } from "./Property3DExplorer";
+import { PropertyMediaAndPlansGallery } from "./PropertyMediaAndPlansGallery";
 
 export function PropertyDetailVisuals({ property }: { property: Property }) {
   const [activeVisualTab, setActiveVisualTab] = useState<"3d" | "satellite">("3d");
@@ -130,6 +131,9 @@ export function PropertyDetailVisuals({ property }: { property: Property }) {
           )}
         </div>
       </section>
+
+      {/* 1B. Multi-Angle Gallery, Scaled Site Map & Surrounding Societies / Transit */}
+      <PropertyMediaAndPlansGallery property={property} />
 
       {/* 2. Historical Price Trend (2021-2026) & Editable Future Scenarios */}
       <section

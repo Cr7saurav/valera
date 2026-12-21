@@ -51,3 +51,28 @@ test("Munger & Sector 150 Commercial preserve honest media & missing-photo flags
   const caption = media.resolveMediaCaption("/images/sector150-skyline.jpg", "Fallback");
   assert.ok(caption.caption.includes("context"), "Context imagery must be labelled honestly");
 });
+
+const geoNet = await jiti.import("../src/lib/geoContextNetwork.ts");
+
+test("3D surrounding context includes neighbouring societies, metro, expressway, railway & airport", () => {
+  const sec150Prop = {
+    id: 1,
+    slug: "tata-eureka-park-sector-150-noida",
+    title: "Tata Eureka Park — Sector 150, Noida",
+    assetClass: "Residential",
+    city: "Noida",
+    state: "Uttar Pradesh",
+    microMarket: "Sector 150 Sports City",
+    latitude: 28.4235,
+    longitude: 77.4888,
+    nearbyProjects: ["Godrej Nest", "Ace Parkway", "Eldeco Live by the Greens"],
+  };
+  const nodes = geoNet.buildSurroundingContextForProperty(sec150Prop);
+  const kinds = new Set(nodes.map((n) => n.kind));
+  assert.ok(kinds.has("society"), "Must include neighbouring societies");
+  assert.ok(kinds.has("metro"), "Must include nearest metro");
+  assert.ok(kinds.has("expressway"), "Must include nearest expressway");
+  assert.ok(kinds.has("railway"), "Must include nearest railway station");
+  assert.ok(kinds.has("airport"), "Must include nearest airport");
+  assert.ok(nodes.some((n) => n.name.includes("148")), "Sector 150 must surface Sector 148 Metro");
+});
