@@ -80,9 +80,9 @@ export default function AuthPage() {
           <div className="mb-4">
             <ValeraLogo size={46} />
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#D9B664]/40 bg-[#D9B664]/10 px-3.5 py-1 text-xs font-semibold text-[#E6CA82]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#B99A61]/45 bg-[#310D19] px-3.5 py-1 text-xs font-semibold text-[#E2C188]">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Valera Sovereign Wealth Access
+            Luxmi Raadha Private Wealth Access
           </div>
           <h1 className="font-display mt-4 text-4xl font-semibold text-white sm:text-5xl">
             Your Private Real Estate Wealth Terminal

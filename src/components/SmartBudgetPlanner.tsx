@@ -68,8 +68,8 @@ export function SmartBudgetPlanner({
               onClick={() => setGoal(key)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 goal === key
-                  ? "bg-emerald-500 text-zinc-950"
-                  : "border border-white/10 bg-[#050A08] text-zinc-300 hover:border-emerald-500/40"
+                  ? "bg-[#310D19] !text-[#E2C188]"
+                  : "border border-[#8B7350]/25 bg-[#F7F3EA] text-[#211D1A] hover:border-[#B99A61] [[data-theme=dark]_&]:bg-[#230811] [[data-theme=dark]_&]:text-[#FCFAF6]"
               }`}
             >
               {label}

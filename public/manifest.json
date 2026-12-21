@@ -1,14 +1,14 @@
 {
-  "name": "Valera — Real Estate Wealth & Asset Management",
-  "short_name": "Valera",
-  "description": "Invest in curated Residential, Plot, Agriculture Land, Commercial, and Warehouse real estate with live geospatial maps and ROI modeling.",
+  "name": "The House of Luxmi & Raadha — Private Real Estate Advisory",
+  "short_name": "Luxmi Raadha",
+  "description": "Rooted in Munger (Yoga Capital). Data-driven real estate advisory across Residential, 100+ sq.yd Plots, Commercial, Agriculture Land & Warehouses.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070D0B",
-  "theme_color": "#070D0B",
+  "background_color": "#F7F3EA",
+  "theme_color": "#310D19",
   "icons": [
     {
-      "src": "/images/valera-logo.svg",
+      "src": "/images/lr-monogram.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

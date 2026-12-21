@@ -28,7 +28,7 @@ export function CompareDrawer({ items, onRemove, onClear }: CompareDrawerProps) 
 
   return (
     <>
-      <div className="fixed right-4 bottom-20 left-4 z-[450] mx-auto max-w-5xl rounded-2xl border border-[#D9B664]/45 bg-[#0A1411]/95 p-4 shadow-2xl backdrop-blur-xl md:bottom-5">
+      <div className="fixed right-3 bottom-[68px] left-3 z-[450] mx-auto max-h-[55vh] max-w-5xl overflow-y-auto rounded-2xl border border-[#D9B664]/45 bg-[#0A1411]/95 p-4 shadow-2xl backdrop-blur-xl sm:right-4 sm:left-4 lg:bottom-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Scale className="h-4 w-4 text-[#E6CA82]" />
@@ -134,7 +134,7 @@ export function CompareDrawer({ items, onRemove, onClear }: CompareDrawerProps) 
               <div>
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#E6CA82]">
                   <Scale className="h-3.5 w-3.5" />
-                  Valera Institutional Deal Matrix
+                  Luxmi Raadha Institutional Deal Matrix
                 </span>
                 <h2 className="font-display mt-0.5 text-2xl font-semibold text-white">
                   Side-by-Side Underwriting Comparison
@@ -181,7 +181,7 @@ export function CompareDrawer({ items, onRemove, onClear }: CompareDrawerProps) 
                 <tbody className="num-tabular divide-y divide-white/5">
                   <tr>
                     <td className="py-3 pr-4 font-semibold text-zinc-400">
-                      Valera Alpha Score
+                      Luxmi Raadha Alpha Score
                     </td>
                     {items.map((prop) => {
                       const alpha = computeValeraAlphaScore(prop);

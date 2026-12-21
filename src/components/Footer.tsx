@@ -1,111 +1,113 @@
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
-import { ValeraLogo } from "./ValeraLogo";
+import { BRAND } from "@/lib/brand";
+import { BrandLogo } from "./ValeraLogo";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-[#050A08] pb-20 md:pb-10">
+    <footer className="lr-ink-band border-t border-[#947347]/30">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div className="mb-8 border-b border-[#F7F3EA]/15 pb-7 text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#C5A373]">
+            The House of Luxmi &amp; Raadha · {BRAND.tagline}
+          </p>
+          <p className="font-display mt-2 text-2xl font-semibold text-[#FCFAF6] sm:text-3xl">
+            &ldquo;{BRAND.quote}&rdquo;
+          </p>
+          <p className="mx-auto mt-2 max-w-2xl text-xs text-[#F7F3EA]/75">
+            {BRAND.narrative}
+          </p>
+        </div>
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
-            <ValeraLogo size={38} subtitle="Real Estate Wealth Management" />
-            <p className="mt-4 max-w-sm text-xs leading-relaxed text-zinc-400">
-              Institutional-grade real estate asset curation across Residential,
-              Plots, Agriculture Land, Commercial Towers, and Logistics Warehouses—backed
-              by geospatial verification and transparent ROI modeling.
+            <BrandLogo size={40} subtitle={BRAND.descriptor} onDark />
+            <p className="mt-4 max-w-sm text-xs leading-relaxed text-[#F7F3EA]/80">
+              {BRAND.brandName} begins from {BRAND.originCity}. We inspect titles, approach roads, and holding costs before inviting families to visit residential plots, farmland, and commercial land.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0A1411] px-3 py-1 text-[11px] text-zinc-300">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              SPV Title Verified • RERA / NA / MIDC Diligence
-            </div>
+            <p className="mt-3 text-xs text-[#C5A373]">
+              &ldquo;{BRAND.quote}&rdquo;
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:col-span-7">
             <div>
-              <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D9B664]">
-                Platform
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C5A373]">
+                Explore
               </h4>
-              <ul className="mt-3 space-y-2 text-xs text-zinc-400">
+              <ul className="mt-3 space-y-2 text-xs text-[#F7F3EA]/85">
                 <li>
-                  <Link href="/sector-150" className="hover:text-white">
-                    Sector 150 Sports City
+                  <Link href="/land" className="hover:text-[#C5A373]">
+                    Explore Land
                   </Link>
                 </li>
                 <li>
-                  <Link href="/explore" className="hover:text-white">
-                    Live Map Explorer
+                  <Link href="/destinations/munger" className="hover:text-[#C5A373]">
+                    Our Munger Story
                   </Link>
                 </li>
                 <li>
-                  <Link href="/roi" className="hover:text-white">
-                    ROI Compounding Lab
+                  <Link href="/collections/spiritual-wealth" className="hover:text-[#C5A373]">
+                    Destinations &amp; Collections
                   </Link>
                 </li>
                 <li>
-                  <Link href="/portfolio" className="hover:text-white">
-                    Investor Portfolio App
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/advisor" className="hover:text-white">
-                    Private Wealth Desk
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/admin" className="text-[#E6CA82] hover:underline">
-                    Director CRM Portal
+                  <Link href="/commercial/noida-sector-150" className="hover:text-[#C5A373]">
+                    Sector 150 Commercial
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D9B664]">
-                Asset Classes
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C5A373]">
+                Tools &amp; Advisory
               </h4>
-              <ul className="mt-3 space-y-2 text-xs text-zinc-400">
+              <ul className="mt-3 space-y-2 text-xs text-[#F7F3EA]/85">
                 <li>
-                  <Link href="/explore?assetClass=Residential" className="hover:text-white">
-                    Residential
+                  <Link href="/roi" className="hover:text-[#C5A373]">
+                    ROI &amp; Break-Even Lab
                   </Link>
                 </li>
                 <li>
-                  <Link href="/explore?assetClass=Plot" className="hover:text-white">
-                    Growth Plots
+                  <Link href="/contact" className="hover:text-[#C5A373]">
+                    Plan a Live Visit
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/explore?assetClass=Agriculture%20Land"
-                    className="hover:text-white"
-                  >
-                    Agriculture Land
+                  <Link href="/developers" className="hover:text-[#C5A373]">
+                    Builder Verification Hub
                   </Link>
                 </li>
                 <li>
-                  <Link href="/explore?assetClass=Commercial" className="hover:text-white">
-                    Grade-A Commercial
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/explore?assetClass=Warehouse" className="hover:text-white">
-                    Industrial Warehouses
+                  <Link href="/admin" className="hover:text-[#C5A373]">
+                    Editorial &amp; CRM Portal
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D9B664]">
-                Operating Desk
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C5A373]">
+                Advisory Office
               </h4>
-              <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
-                HQ: Sector 144, Noida Expressway. Active corridors: Noida SEZ (Sec
-                145), Sports City (Sec 150), Jattari (Jewar), Garhmukteshwar,
-                Rishikesh, Dehradun &amp; Jim Corbett.
+              <p className="mt-3 text-[11px] leading-relaxed text-[#F7F3EA]/80">
+                Origin: Munger, Bihar
+                <br />
+                NCR Desk: Sector 144, Noida–Greater Noida Expressway, UP 201306
+              </p>
+              <p className="mt-2 text-[11px] text-[#F7F3EA]/70">
+                {BRAND.advisoryEmail}
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#F7F3EA]/15 pt-5 text-[11px] text-[#F7F3EA]/75">
+          <span>
+            © {new Date().getFullYear()} {BRAND.legalName}. {BRAND.descriptor}.
+          </span>
+          <span>
+            Working brand identity pending trademark clearance • Calculations depend on dated user inputs and verified records; never a guaranteed return.
+          </span>
         </div>
       </div>
     </footer>

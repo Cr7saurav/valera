@@ -3,64 +3,44 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import {
-  Building2,
-  Compass,
-  Calculator,
-  Briefcase,
-  PhoneCall,
-  LogIn,
-  LogOut,
-  User as UserIcon,
-  Sun,
-  Moon,
-  Trees,
-  ShieldCheck,
-} from "lucide-react";
+import { LogIn, LogOut, ShieldCheck, User as UserIcon } from "lucide-react";
 import type { User } from "@/lib/types";
 import { AuthModal } from "./AuthModal";
-import { ValeraLogo } from "./ValeraLogo";
-import { useValeraTheme } from "./ThemeProvider";
+import { BrandLogo } from "./ValeraLogo";
+
+const PRIMARY_LINKS = [
+  { href: "/land", label: "Explore Land" },
+  { href: "/collections/spiritual-wealth", label: "Destinations" },
+  { href: "/commercial/noida-sector-150", label: "Sector 150 Commercial" },
+  { href: "/roi", label: "ROI Lab" },
+  { href: "/contact", label: "Plan a Visit" },
+] as const;
 
 export function Navbar() {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
-  const [portfolioCount, setPortfolioCount] = useState<number>(0);
-  const { theme, toggleTheme } = useValeraTheme();
 
   useEffect(() => {
-    async function syncUserAndCounts() {
+    async function syncUser() {
       try {
         const res = await fetch("/api/auth/me");
         const data = await res.json();
-        const activeUser = data.user || null;
-        setUser(activeUser);
-        if (activeUser) {
-          const invRes = await fetch("/api/investments");
-          if (invRes.ok) {
-            const invData = await invRes.json();
-            setPortfolioCount(invData.summary?.holdingsCount || 0);
-          }
-        } else {
-          setPortfolioCount(0);
-        }
+        setUser(data.user || null);
       } catch {
         // ignore
       }
     }
 
-    syncUserAndCounts();
+    syncUser();
 
     const openAuthHandler = () => setAuthOpen(true);
-    const refreshHandler = () => syncUserAndCounts();
+    const refreshHandler = () => syncUser();
     window.addEventListener("valera:open-auth", openAuthHandler);
     window.addEventListener("valera:auth-changed", refreshHandler);
-    window.addEventListener("valera:portfolio-changed", refreshHandler);
     return () => {
       window.removeEventListener("valera:open-auth", openAuthHandler);
       window.removeEventListener("valera:auth-changed", refreshHandler);
-      window.removeEventListener("valera:portfolio-changed", refreshHandler);
     };
   }, []);
 
@@ -75,132 +55,131 @@ export function Navbar() {
     window.dispatchEvent(new Event("valera:auth-changed"));
   }
 
-  const navLinks = [
-    { href: "/", label: "Overview", icon: Building2 },
-    { href: "/sector-150", label: "Sector 150", icon: Trees },
-    { href: "/explore", label: "Map Explorer", icon: Compass },
-    { href: "/roi", label: "ROI Lab", icon: Calculator },
-    { href: "/portfolio", label: "Portfolio", icon: Briefcase },
-    { href: "/advisor", label: "Private Desk", icon: PhoneCall },
-  ];
-
   return (
     <>
-      <header className="sticky top-0 z-[1100] border-b border-white/[0.08] bg-[#050A08]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="group flex items-center">
-            <ValeraLogo size={40} />
+      <header className="sticky top-0 z-[1100] border-b border-[#172820]/12 bg-[#FCFAF6]/96 backdrop-blur-md">
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[76px] sm:px-6">
+          <Link href="/" className="flex min-w-0 shrink items-center" aria-label="The House of Luxmi & Raadha Home">
+            <BrandLogo size={36} subtitle="Land. Love. Legacy. • Munger Origin" />
           </Link>
 
-          <nav className="hidden items-center gap-0.5 rounded-full border border-white/[0.07] bg-[#0A1411]/90 p-1 lg:flex">
-            {navLinks.map((item) => {
-              const Icon = item.icon;
+          {/* Desktop: Clean 5 primary destinations */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+            {PRIMARY_LINKS.map((item) => {
               const active =
-                item.href === "/"
-                  ? pathname === "/"
+                item.href === "/collections/spiritual-wealth"
+                  ? pathname.startsWith("/collections") || pathname.startsWith("/destinations")
                   : pathname.startsWith(item.href);
+              const isCommercial = item.href === "/commercial/noida-sector-150";
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[12px] font-medium tracking-wide transition ${
                     active
-                      ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/35"
-                      : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                      ? "bg-[#172820] !text-[#FCFAF6]"
+                      : isCommercial
+                      ? "border border-[#947347]/45 bg-[#F7F3EA] text-[#172820] hover:border-[#172820]"
+                      : "text-[#172820]/85 hover:bg-[#F7F3EA] hover:text-[#172820]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
                   {item.label}
-                  {item.href === "/portfolio" && portfolioCount > 0 && (
-                    <span className="num-tabular ml-0.5 rounded-full bg-emerald-500/25 px-1.5 py-0.2 text-[10px] font-bold text-emerald-300">
-                      {portfolioCount}
-                    </span>
-                  )}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          {/* Right action & compact sign-in */}
+          <div className="flex shrink-0 items-center gap-2">
             {user?.role === "admin" && (
               <Link
                 href="/admin"
-                className="hidden items-center gap-1 rounded-full border border-[#D9B664]/45 bg-[#D9B664]/15 px-3 py-1.5 text-xs font-bold text-[#E6CA82] transition hover:bg-[#D9B664] hover:text-zinc-950 sm:inline-flex"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#947347]/50 bg-[#172820] px-3 py-1.5 text-xs font-medium !text-[#FCFAF6] hover:bg-[#21362c]"
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                CRM
+                <ShieldCheck className="h-3.5 w-3.5 text-[#C5A373]" />
+                <span className="hidden sm:inline">CMS / CRM</span>
               </Link>
             )}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle Light or Dark mode"
-              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0A1411] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-[#D9B664]/60"
-            >
-              {theme === "dark" ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-[#E6CA82]" />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-emerald-700" />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              )}
-            </button>
 
             {user ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <Link
                   href="/portfolio"
-                  className="flex items-center gap-2 rounded-full border border-white/10 bg-[#0A1411] px-3.5 py-1.5 text-xs font-semibold text-zinc-100 transition hover:border-[#D9B664]/50"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#172820]/18 bg-[#F7F3EA] px-3 py-1.5 text-xs font-medium text-[#172820] hover:border-[#947347]"
                 >
-                  <UserIcon className="h-3.5 w-3.5 text-[#E6CA82]" />
-                  <span className="max-w-[120px] truncate">{user.name}</span>
+                  <UserIcon className="h-3.5 w-3.5 text-[#947347]" />
+                  <span className="max-w-[78px] truncate sm:max-w-[120px]">{user.name}</span>
                 </Link>
                 <button
+                  type="button"
                   onClick={handleLogout}
+                  aria-label="Sign out"
                   title="Sign out"
-                  className="rounded-full border border-white/10 p-2 text-zinc-400 transition hover:bg-white/5 hover:text-white"
+                  className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#172820]/15 text-[#4C5851] hover:border-[#172820] hover:text-[#172820]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => setAuthOpen(true)}
-                className="flex items-center gap-2 whitespace-nowrap rounded-full border border-[#D9B664]/45 bg-[#D9B664]/10 px-4 py-2 text-xs font-semibold text-[#E6CA82] transition hover:bg-[#D9B664] hover:text-zinc-950"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#172820]/20 bg-[#F7F3EA] px-3 py-1.5 text-xs font-medium text-[#172820] transition hover:border-[#947347]"
               >
-                <LogIn className="h-3.5 w-3.5" />
-                Investor Portal
+                <LogIn className="h-3.5 w-3.5 text-[#947347]" />
+                <span>Sign in</span>
               </button>
             )}
           </div>
         </div>
-      </header>
 
-      {/* Mobile App Bottom Navigation */}
-      <nav className="fixed right-0 bottom-0 left-0 z-50 flex items-center justify-around border-t border-white/10 bg-[#050A08]/95 px-2 py-2 backdrop-blur-xl lg:hidden">
-        {navLinks.map((item) => {
-          const Icon = item.icon;
-          const active =
-            item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex flex-col items-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold ${
-                active ? "text-emerald-400" : "text-zinc-400"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{item.label.replace(" Explorer", "").replace("Private ", "")}</span>
-            </Link>
-          );
-        })}
-      </nav>
+        {/* Mobile permanent navigation strip: Sector 150 Commercial + core links visible without hamburger */}
+        <nav
+          aria-label="Mobile quick navigation"
+          className="grid grid-cols-2 gap-1.5 border-t border-[#172820]/10 bg-[#F7F3EA] px-3 py-2 lg:hidden sm:grid-cols-4"
+        >
+          <Link
+            href="/land"
+            className={`flex min-h-[38px] items-center justify-center rounded-lg px-2 text-center text-[11px] font-semibold ${
+              pathname.startsWith("/land")
+                ? "bg-[#172820] !text-[#FCFAF6]"
+                : "border border-[#172820]/12 bg-[#FCFAF6] text-[#172820]"
+            }`}
+          >
+            Explore Land
+          </Link>
+          <Link
+            href="/commercial/noida-sector-150"
+            className={`flex min-h-[38px] items-center justify-center rounded-lg px-2 text-center text-[11px] font-semibold ${
+              pathname.startsWith("/commercial")
+                ? "bg-[#172820] !text-[#FCFAF6]"
+                : "border border-[#947347]/45 bg-[#FCFAF6] text-[#172820]"
+            }`}
+          >
+            Sector 150 Commercial
+          </Link>
+          <Link
+            href="/roi"
+            className={`flex min-h-[38px] items-center justify-center rounded-lg px-2 text-center text-[11px] font-semibold ${
+              pathname.startsWith("/roi")
+                ? "bg-[#172820] !text-[#FCFAF6]"
+                : "border border-[#172820]/12 bg-[#FCFAF6] text-[#172820]"
+            }`}
+          >
+            ROI Lab
+          </Link>
+          <Link
+            href="/contact"
+            className={`flex min-h-[38px] items-center justify-center rounded-lg px-2 text-center text-[11px] font-semibold ${
+              pathname.startsWith("/contact")
+                ? "bg-[#947347] !text-[#FCFAF6]"
+                : "bg-[#172820] !text-[#FCFAF6]"
+            }`}
+          >
+            Plan a Visit
+          </Link>
+        </nav>
+      </header>
 
       <AuthModal
         open={authOpen}

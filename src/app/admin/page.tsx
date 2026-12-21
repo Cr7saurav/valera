@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { formatInrCompact } from "@/lib/format";
 import type { Inquiry, User } from "@/lib/types";
+import { AdminCmsPanel } from "@/components/AdminCmsPanel";
 
 interface AdminLead extends Inquiry {
   propertySlug?: string | null;
@@ -222,7 +223,7 @@ export default function AdminPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `valera-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `luxmi-raadha-leads-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -241,7 +242,7 @@ export default function AdminPage() {
         <div className="valera-surface rounded-3xl border border-[#D9B664]/40 p-6 sm:p-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#D9B664]/40 bg-[#D9B664]/10 px-3 py-1 text-[11px] font-semibold text-[#E6CA82]">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Valera Admin CRM Access
+            Luxmi Raadha Admin CRM Access
           </div>
           <h1 className="font-display mt-3 text-3xl font-semibold text-white">
             Director Leads &amp; Asset Desk
@@ -292,7 +293,7 @@ export default function AdminPage() {
             <button
               type="submit"
               disabled={signingIn}
-              className="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-zinc-950 hover:bg-emerald-400"
+              className="valera-gold-pill w-full rounded-xl py-2.5 text-xs font-bold"
             >
               Sign In to Admin CRM
             </button>
@@ -308,7 +309,7 @@ export default function AdminPage() {
         <div>
           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#E6CA82]">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Valera Institutional CRM • Sector 144 Command Desk
+            Luxmi Raadha Institutional CRM • Sector 144 Command Desk
           </span>
           <h1 className="font-display mt-0.5 text-3xl font-semibold text-white">
             Leads Pipeline &amp; Asset Intelligence
@@ -325,10 +326,10 @@ export default function AdminPage() {
             Export CSV ({filteredLeads.length})
           </button>
           <Link
-            href="/sector-150"
-            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400"
+            href="/commercial/noida-sector-150"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#172820] px-4 py-2 text-xs font-semibold text-[#FCFAF6] hover:bg-[#21362c]"
           >
-            Sector 150 Hub
+            Sector 150 Commercial
           </Link>
         </div>
       </div>
@@ -606,6 +607,8 @@ export default function AdminPage() {
           ))
         )}
       </div>
+
+      <AdminCmsPanel />
     </div>
   );
 }

@@ -29,8 +29,8 @@ export default function AdvisorPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <span className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-            Valera Desk — Sector 144, Noida Expressway
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#8B7350]">
+            Luxmi Raadha Desk — Sector 144, Noida Expressway
           </span>
           <h1 className="font-display mt-2 text-3xl font-semibold text-white sm:text-4xl">
             Build Your Real Estate Wealth Blueprint

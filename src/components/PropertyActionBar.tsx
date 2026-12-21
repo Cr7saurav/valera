@@ -85,7 +85,7 @@ export function PropertyActionBar({
     <div className="no-print flex flex-wrap items-center gap-2">
       <a
         href="#roi-engine"
-        className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-zinc-950 transition hover:bg-emerald-400"
+        className="valera-gold-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition"
       >
         <Calculator className="h-3.5 w-3.5" />
         Simulate &amp; Invest

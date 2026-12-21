@@ -49,6 +49,9 @@ export interface Property {
   sourceBenchmark: string;
   nearbyProjects: string[];
   developerName: string;
+  developerSlug: string;
+  projectStatus: string;
+  projectTheme: string;
   reraOrApprovalId: string;
   unitConfigurations: string;
   allInChargesNote: string;
@@ -73,7 +76,98 @@ export interface Property {
   highlights: string[];
   imageUrl: string;
   isFeatured: boolean;
+  publishStatus?: PublishStatus;
+  parcelSubtype?: string;
+  checkedDate?: string;
+  uncertaintyNote?: string;
   createdAt: string;
+}
+
+export type PublishStatus =
+  | "draft"
+  | "review"
+  | "published"
+  | "stale"
+  | "sold"
+  | "withdrawn";
+
+export interface SeedPropertyInput {
+  slug: string;
+  title: string;
+  assetClass: AssetClass;
+  city: string;
+  state: string;
+  microMarket: string;
+  latitude: number;
+  longitude: number;
+  areaDisplay: string;
+  unitLabel: string;
+  entryRateInr: number;
+  marketBenchmarkInr: number;
+  catalystTag: string;
+  sourceBenchmark: string;
+  nearbyProjects: string[];
+  developerName: string;
+  developerSlug?: string;
+  projectStatus?: string;
+  projectTheme?: string;
+  reraOrApprovalId: string;
+  unitConfigurations: string;
+  allInChargesNote: string;
+  projectUniqueness: string;
+  investorVerdict: string;
+  floorPlans: FloorPlanVariant[];
+  currentRentalInfo: string;
+  appreciationThesis: string;
+  connectivity: ConnectivityPoint[];
+  upcomingProjects: UpcomingCatalyst[];
+  totalValuationInr: number;
+  minInvestmentInr: number;
+  targetIrr: number;
+  rentalYieldPct: number;
+  appreciationPct: number;
+  holdingPeriodYears: number;
+  occupancyPct: number;
+  fundedPct: number;
+  riskTier: RiskTier;
+  titleStatus: string;
+  summary: string;
+  highlights: string[];
+  imageUrl: string;
+  isFeatured: boolean;
+}
+
+export interface BuilderProfile {
+  slug: string;
+  rank: number;
+  name: string;
+  shortName: string;
+  tagline: string;
+  headquarters: string;
+  established: string;
+  deliveredSqFt: string;
+  ratingLabel: string;
+  reraTrackRecord: string;
+  themeColor: string;
+  themeGradient: string;
+  badgeBg: string;
+  signatureStyle: string;
+  description: string;
+  corridors: string[];
+  isTopTen: boolean;
+}
+
+export interface LocationHub {
+  slug: string;
+  label: string;
+  shortLabel: string;
+  stateLabel: string;
+  headline: string;
+  catalyst: string;
+  cities: string[];
+  lat: number;
+  lng: number;
+  zoom: number;
 }
 
 export interface User {
@@ -118,7 +212,6 @@ export interface Inquiry {
   leadScore?: number;
   createdAt: string;
   propertyTitle?: string | null;
-  propertyAssetClass?: string | null;
 }
 
 export interface RoiYearRow {

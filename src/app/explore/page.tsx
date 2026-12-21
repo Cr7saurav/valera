@@ -15,23 +15,31 @@ import {
   LayoutGrid,
   Map as MapIcon,
   Columns2,
+  Building2,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import { ASSET_CLASSES, type AssetClass, type Property } from "@/lib/types";
+import { LOCATION_HUBS, TOP_DEVELOPERS } from "@/lib/builders";
 import { formatInrCompact } from "@/lib/format";
 import { calculateRoiProjection } from "@/lib/roi";
 import { PropertyCard } from "@/components/PropertyCard";
 import { DynamicPropertyMap } from "@/components/DynamicPropertyMap";
 import { CompareDrawer } from "@/components/CompareDrawer";
 import { SmartBudgetPlanner } from "@/components/SmartBudgetPlanner";
+import { ComingSoonInterestCard } from "@/components/ComingSoonInterestCard";
 
 function ExploreContent() {
   const searchParams = useSearchParams();
   const urlAssetClass = searchParams.get("assetClass") || "All";
   const urlQuery = searchParams.get("q") || "";
   const urlCity = searchParams.get("city") || "All";
+  const urlDeveloper = searchParams.get("developer") || "All";
+  const urlLocationHub = searchParams.get("locationHub") || "all";
 
   const [assetClass, setAssetClass] = useState<string>(urlAssetClass);
   const [city, setCity] = useState<string>(urlCity);
+  const [developer, setDeveloper] = useState<string>(urlDeveloper);
+  const [locationHub, setLocationHub] = useState<string>(urlLocationHub);
   const [minRoi, setMinRoi] = useState<number>(0);
   const [maxMinInvestment, setMaxMinInvestment] = useState<number>(0);
   const [sort, setSort] = useState<string>("irr_desc");
@@ -41,11 +49,16 @@ function ExploreContent() {
   useEffect(() => {
     setAssetClass(urlAssetClass);
     setCity(urlCity);
+    setDeveloper(urlDeveloper);
+    setLocationHub(urlLocationHub);
     setQuery(urlQuery);
-  }, [urlAssetClass, urlCity, urlQuery]);
+  }, [urlAssetClass, urlCity, urlDeveloper, urlLocationHub, urlQuery]);
 
   const [properties, setProperties] = useState<Property[]>([]);
   const [allCatalogCount, setAllCatalogCount] = useState<number>(0);
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
+  const [locationCounts, setLocationCounts] = useState<Record<string, number>>({});
+  const [developerCounts, setDeveloperCounts] = useState<Record<string, number>>({});
   const [cities, setCities] = useState<string[]>([]);
   const [watchlistIds, setWatchlistIds] = useState<number[]>([]);
   const [compareItems, setCompareItems] = useState<Property[]>([]);
@@ -85,6 +98,8 @@ function ExploreContent() {
       const params = new URLSearchParams();
       if (assetClass !== "All") params.set("assetClass", assetClass);
       if (city !== "All") params.set("city", city);
+      if (developer !== "All") params.set("developer", developer);
+      if (locationHub !== "all") params.set("locationHub", locationHub);
       if (minRoi > 0) params.set("minRoi", String(minRoi));
       if (maxMinInvestment > 0) params.set("maxMinInvestment", String(maxMinInvestment));
       if (sort) params.set("sort", sort);
@@ -95,12 +110,15 @@ function ExploreContent() {
       setProperties(data.properties || []);
       setCities(data.meta?.cities || []);
       setAllCatalogCount(data.meta?.totalCatalog || 0);
+      setCategoryCounts(data.meta?.categoryCounts || {});
+      setLocationCounts(data.meta?.locationCounts || {});
+      setDeveloperCounts(data.meta?.developerCounts || {});
     } catch (err) {
       console.error("Failed to fetch properties", err);
     } finally {
       setLoading(false);
     }
-  }, [assetClass, city, minRoi, maxMinInvestment, sort, query]);
+  }, [assetClass, city, developer, locationHub, minRoi, maxMinInvestment, sort, query]);
 
   const fetchWatchlist = useCallback(async () => {
     try {
@@ -162,6 +180,8 @@ function ExploreContent() {
     if (preset === "reset") {
       setAssetClass("All");
       setCity("All");
+      setDeveloper("All");
+      setLocationHub("all");
       setMinRoi(0);
       setMaxMinInvestment(0);
       setSort("irr_desc");
@@ -258,7 +278,7 @@ function ExploreContent() {
   }, [properties]);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 pb-24 sm:px-6 md:pb-12">
       {/* Institutional Deal Room Header & Filters */}
       <div className="valera-surface rounded-3xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -267,7 +287,7 @@ function ExploreContent() {
               Geospatial Asset Discovery
             </span>
             <h1 className="font-display mt-0.5 text-2xl font-semibold text-white sm:text-3xl">
-              Valera Live Map &amp; Deal Room
+              Luxmi Raadha Live Map &amp; Deal Room
             </h1>
             <p className="text-xs text-zinc-400">
               Select any area or asset class to inspect live rental yields,
@@ -300,25 +320,44 @@ function ExploreContent() {
 
         {/* Category Pills + Quick Strategy Presets */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {["All", ...ASSET_CLASSES].map((cls) => (
-              <button
-                key={cls}
-                type="button"
-                onClick={() => {
-                  setAssetClass(cls);
-                  setMaxMinInvestment(0);
-                }}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  assetClass === cls
-                    ? "bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/30"
-                    : "border border-white/10 bg-[#050A08] text-zinc-300 hover:border-emerald-500/45"
-                }`}
-              >
-                {cls}
-                {cls === "All" && allCatalogCount > 0 ? ` (${allCatalogCount})` : ""}
-              </button>
-            ))}
+          <div className="flex w-full flex-nowrap gap-2 overflow-x-auto pb-1 sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
+            {["All", ...ASSET_CLASSES].map((cls) => {
+              const catCount =
+                cls === "All" ? allCatalogCount : categoryCounts[cls];
+              const isComingSoon = cls !== "All" && catCount === 0;
+
+              return (
+                <button
+                  key={cls}
+                  type="button"
+                  onClick={() => {
+                    setAssetClass(cls);
+                    setMaxMinInvestment(0);
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    assetClass === cls
+                      ? "bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/30"
+                      : "border border-white/10 bg-[#050A08] text-zinc-300 hover:border-emerald-500/45"
+                  }`}
+                >
+                  <span>{cls}</span>
+                  {catCount !== undefined && catCount > 0 ? (
+                    <span className="opacity-75">({catCount})</span>
+                  ) : null}
+                  {isComingSoon && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                        assetClass === cls
+                          ? "bg-zinc-950/20 text-zinc-950"
+                          : "bg-[#D9B664]/20 text-[#E6CA82]"
+                      }`}
+                    >
+                      Coming Soon
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -350,18 +389,76 @@ function ExploreContent() {
           </div>
         </div>
 
+        {/* Location Hub Interactive Pills */}
+        <div className="mt-4 border-t border-white/[0.06] pt-3">
+          <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+            <MapPin className="h-3 w-3 text-emerald-400" />
+            Location Hub (Select Noida, Gurugram, Jewar, Garhmukteshwar or Uttarakhand):
+          </div>
+          <div className="flex w-full flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            {LOCATION_HUBS.map((hub) => {
+              const active = locationHub === hub.slug;
+              const cnt = locationCounts[hub.slug];
+              return (
+                <button
+                  key={hub.slug}
+                  type="button"
+                  onClick={() => {
+                    setLocationHub(hub.slug);
+                    setCity("All");
+                    setFocusRegion({
+                      lat: hub.lat,
+                      lng: hub.lng,
+                      zoom: hub.zoom,
+                      ts: Date.now(),
+                    });
+                  }}
+                  className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? "bg-[#D9B664] text-zinc-950 shadow-sm shadow-[#D9B664]/30"
+                      : "border border-white/10 bg-[#050A08] text-zinc-300 hover:border-[#D9B664]/50"
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <span>{hub.shortLabel}</span>
+                    {cnt !== undefined && (
+                      <span className="opacity-75">({cnt})</span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Search & Fine Filters */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search city, corridor, or deal..."
+              placeholder="Search city, builder, or deal..."
               className="w-full rounded-xl border border-white/10 bg-[#050A08] py-2.5 pr-3 pl-10 text-xs text-white outline-none focus:border-emerald-500"
             />
           </div>
+
+          <select
+            value={developer}
+            onChange={(e) => setDeveloper(e.target.value)}
+            aria-label="Filter by Developer or Top 10 Builder"
+            className="rounded-xl border border-white/10 bg-[#050A08] px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500"
+          >
+            <option value="All">All Top 10 Builders &amp; Partners</option>
+            {TOP_DEVELOPERS.map((b) => (
+              <option key={b.slug} value={b.slug}>
+                {b.isTopTen ? `#${b.rank} ` : ""}
+                {b.name}
+                {developerCounts[b.slug] !== undefined ? ` (${developerCounts[b.slug]})` : ""}
+              </option>
+            ))}
+          </select>
 
           <select
             value={city}
@@ -388,9 +485,9 @@ function ExploreContent() {
             <option value={25_000_000}>Entry Ticket: Up to ₹2.5 Cr</option>
           </select>
 
-          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#050A08] px-3.5 py-2.5">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#E6CA82]" />
-            <span className="text-xs text-zinc-400">Min ROI:</span>
+          <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-[#050A08] px-3 py-2.5">
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[#E6CA82]" />
+            <span className="shrink-0 text-xs text-zinc-400">Min ROI:</span>
             <input
               type="range"
               min={0}
@@ -398,9 +495,9 @@ function ExploreContent() {
               step={1}
               value={minRoi}
               onChange={(e) => setMinRoi(Number(e.target.value))}
-              className="flex-1 accent-emerald-500"
+              className="min-w-0 flex-1 accent-emerald-500"
             />
-            <span className="num-tabular w-10 text-right text-xs font-bold text-emerald-400">
+            <span className="num-tabular w-9 shrink-0 text-right text-xs font-bold text-emerald-400">
               {minRoi}%+
             </span>
           </div>
@@ -514,10 +611,13 @@ function ExploreContent() {
             <div className="mb-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
               <span className="font-semibold text-zinc-400">Zoom Corridor:</span>
               {[
-                { label: "Sector 150 Sports City (16 Projects)", lat: 28.422, lng: 77.4905, zoom: 15 },
+                { label: "Munger (Yoga Capital)", lat: 25.3708, lng: 86.4734, zoom: 12 },
+                { label: "Gurugram (GCE & SPR)", lat: 28.41, lng: 77.04, zoom: 12 },
+                { label: "Dwarka Exp. (109–113)", lat: 28.515, lng: 77.01, zoom: 13 },
+                { label: "Sector 150 Sports City", lat: 28.422, lng: 77.4905, zoom: 15 },
                 { label: "Noida 144–145 SEZ", lat: 28.4825, lng: 77.438, zoom: 14 },
-                { label: "Jattari (Aero & Anugrah)", lat: 28.0202, lng: 77.6458, zoom: 14 },
-                { label: "Garhmukteshwar (Nandini)", lat: 28.762, lng: 78.1799, zoom: 13 },
+                { label: "Jattari & Yamuna 22D", lat: 28.14, lng: 77.605, zoom: 11 },
+                { label: "Garhmukteshwar (NH-9)", lat: 28.762, lng: 78.1799, zoom: 13 },
                 { label: "Uttarakhand", lat: 30.05, lng: 78.35, zoom: 8 },
               ].map((cor) => (
                 <button
@@ -583,33 +683,54 @@ function ExploreContent() {
               <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
             </div>
           ) : properties.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-[#0A1411] p-10 text-center">
-              <MapPin className="mx-auto h-8 w-8 text-zinc-500" />
-              <p className="mt-3 text-sm font-medium text-white">
-                No properties match your current filters.
-              </p>
-              <button
-                type="button"
-                onClick={() => applyQuickPreset("reset")}
-                className="mt-3 rounded-xl bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300"
-              >
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {properties.map((prop) => (
-                <PropertyCard
-                  key={prop.id}
-                  property={prop}
-                  selected={prop.id === selectedPropertyId}
-                  saved={watchlistIds.includes(prop.id)}
-                  compared={compareItems.some((c) => c.id === prop.id)}
-                  onSelect={(p) => setSelectedPropertyId(p.id)}
-                  onToggleWatchlist={handleToggleWatchlist}
-                  onToggleCompare={handleToggleCompare}
+            assetClass !== "All" && categoryCounts[assetClass] === 0 ? (
+              <ComingSoonInterestCard assetClass={assetClass} />
+            ) : (
+              <div className="space-y-4">
+                <div className="rounded-2xl border border-white/10 bg-[#0A1411] p-8 text-center">
+                  <MapPin className="mx-auto h-8 w-8 text-zinc-500" />
+                  <p className="mt-3 text-sm font-medium text-white">
+                    No active deals match your current filters in {assetClass === "All" ? "all verticals" : assetClass}.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => applyQuickPreset("reset")}
+                    className="mt-3 rounded-xl bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+                <ComingSoonInterestCard
+                  assetClass={
+                    query.toLowerCase().includes("munger")
+                      ? "Munger Yoga Heritage Estates"
+                      : assetClass === "All"
+                      ? "Bespoke Mandate"
+                      : assetClass
+                  }
+                  compact
                 />
-              ))}
+              </div>
+            )
+          ) : (
+            <div className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {properties.map((prop) => (
+                  <PropertyCard
+                    key={prop.id}
+                    property={prop}
+                    selected={prop.id === selectedPropertyId}
+                    saved={watchlistIds.includes(prop.id)}
+                    compared={compareItems.some((c) => c.id === prop.id)}
+                    onSelect={(p) => setSelectedPropertyId(p.id)}
+                    onToggleWatchlist={handleToggleWatchlist}
+                    onToggleCompare={handleToggleCompare}
+                  />
+                ))}
+              </div>
+              {assetClass === "Agriculture Land" && (
+                <ComingSoonInterestCard assetClass="Agriculture Land" compact />
+              )}
             </div>
           )}
         </div>
@@ -854,7 +975,7 @@ export default function ExplorePage() {
     <Suspense
       fallback={
         <div className="flex h-96 items-center justify-center text-sm text-zinc-400">
-          Loading Valera Asset Explorer...
+          Loading Luxmi Raadha Asset Explorer...
         </div>
       }
     >

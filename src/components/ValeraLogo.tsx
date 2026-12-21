@@ -1,115 +1,83 @@
 import { useId } from "react";
+import { BRAND } from "@/lib/brand";
 
-export function ValeraLogo({
-  size = 40,
+export function BrandLogo({
+  size = 38,
   showWordmark = true,
-  subtitle = "Sovereign Real Estate",
+  subtitle = "Munger Origin • Land Advisory",
+  onDark = false,
 }: {
   size?: number;
   showWordmark?: boolean;
   subtitle?: string;
+  onDark?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
-  const shieldId = `valeraShieldBg-${uid}`;
-  const goldId = `valeraGoldGrad-${uid}`;
-  const emeraldId = `valeraEmeraldGrad-${uid}`;
+  const brassId = `lrBrassGrad-${uid}`;
 
   return (
-    <div className="inline-flex items-center gap-3">
+    <div className="inline-flex items-center gap-2.5 sm:gap-3">
       <svg
         width={size}
         height={size}
         viewBox="0 0 120 120"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0 drop-shadow-[0_4px_14px_rgba(217,182,100,0.22)] transition-transform duration-300 group-hover:scale-105"
+        className="shrink-0"
         aria-hidden="true"
       >
         <defs>
-          <linearGradient
-            id={shieldId}
-            x1="12"
-            y1="12"
-            x2="108"
-            y2="108"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stopColor="#0D2019" />
-            <stop offset="55%" stopColor="#07120E" />
-            <stop offset="100%" stopColor="#050A08" />
-          </linearGradient>
-          <linearGradient
-            id={goldId}
-            x1="20"
-            y1="18"
-            x2="100"
-            y2="102"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stopColor="#F6E3AF" />
-            <stop offset="48%" stopColor="#D9B664" />
-            <stop offset="100%" stopColor="#A68232" />
-          </linearGradient>
-          <linearGradient
-            id={emeraldId}
-            x1="36"
-            y1="26"
-            x2="84"
-            y2="92"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stopColor="#34D399" />
-            <stop offset="100%" stopColor="#059669" />
+          <linearGradient id={brassId} x1="20" y1="18" x2="100" y2="102" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#C5A373" />
+            <stop offset="100%" stopColor="#947347" />
           </linearGradient>
         </defs>
 
         <path
-          d="M26 10 H94 L110 26 V94 L94 110 H26 L10 94 V26 Z"
-          fill={`url(#${shieldId})`}
-          stroke={`url(#${goldId})`}
-          strokeWidth="3.2"
+          d="M28 10 H92 L110 28 V92 L92 110 H28 L10 92 V28 Z"
+          fill="#172820"
+          stroke={`url(#${brassId})`}
+          strokeWidth="3"
         />
         <path
-          d="M30 16 H90 L104 30 V90 L90 104 H30 L16 90 V30 Z"
-          stroke="#10B981"
-          strokeOpacity="0.28"
-          strokeWidth="1.2"
+          d="M34 34 H44 V78 H62 V86 H34 V34 Z"
+          fill={`url(#${brassId})`}
         />
         <path
-          d="M32 34 L46 34 L60 76 L54 90 L32 34 Z"
-          fill={`url(#${goldId})`}
-        />
-        <path
-          d="M88 34 L74 34 L60 76 L66 90 L88 34 Z"
-          fill={`url(#${goldId})`}
-          fillOpacity="0.88"
-        />
-        <path
-          d="M60 76 L66 90 L60 96 L54 90 Z"
-          fill={`url(#${emeraldId})`}
-        />
-        <path
-          d="M60 24 L67 33 L60 40 L53 33 Z"
-          fill={`url(#${emeraldId})`}
-        />
-        <path
-          d="M38 46 H49 M71 46 H82 M42 58 H52 M68 58 H78"
-          stroke="#07120E"
-          strokeWidth="1.6"
-          strokeLinecap="round"
+          d="M58 34 H76 C84.5 34 89 39 89 47 C89 53.5 85 57.8 78.5 59.5 L90 86 H79.5 L69 60.8 H67 V86 H58 V34 Z M67 42 V53.5 H75 C78.8 53.5 80.5 51.4 80.5 47.7 C80.5 44 78.8 42 75 42 H67 Z"
+          fill="#FCFAF6"
         />
       </svg>
 
       {showWordmark && (
-        <div className="whitespace-nowrap">
-          <span className="block text-[15px] font-bold tracking-[0.24em] text-white">
-            VALERA
+        <div className="min-w-0 leading-none">
+          <span
+            className={`block text-[9px] font-semibold tracking-[0.22em] uppercase sm:text-[10px] ${
+              onDark ? "text-[#C5A373]" : "text-[#745834] [[data-theme=dark]_&]:text-[#C5A373]"
+            }`}
+          >
+            The House of
           </span>
-          <span className="block text-[9px] font-semibold uppercase tracking-[0.2em] text-emerald-400">
-            {subtitle}
+          <span
+            className={`font-display mt-0.5 block truncate text-sm font-semibold tracking-[0.1em] uppercase sm:text-base xl:text-lg ${
+              onDark ? "!text-[#FCFAF6]" : "text-[#172820] [[data-theme=dark]_&]:text-[#FCFAF6]"
+            }`}
+          >
+            Luxmi &amp; Raadha
           </span>
+          {subtitle && (
+            <span
+              className={`mt-0.5 hidden text-[9.5px] font-medium tracking-[0.13em] uppercase xl:block ${
+                onDark ? "text-[#F7F3EA]/75" : "text-[#4C5851] [[data-theme=dark]_&]:text-[#F7F3EA]/75"
+              }`}
+            >
+              {subtitle}
+            </span>
+          )}
         </div>
       )}
     </div>
   );
 }
+
+export const ValeraLogo = BrandLogo;

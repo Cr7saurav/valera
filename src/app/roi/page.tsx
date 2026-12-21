@@ -1,121 +1,50 @@
-import Link from "next/link";
-import { getDb, mapPropertyRow } from "@/lib/db";
-import { ASSET_CLASS_META, formatInrCompact } from "@/lib/format";
-import { ASSET_CLASSES } from "@/lib/types";
-import { RoiSimulator } from "@/components/RoiSimulator";
-import { SmartBudgetPlanner } from "@/components/SmartBudgetPlanner";
+import { listPublishedProperties } from "@/lib/db";
+import { RoiLabStrict } from "@/components/RoiLabStrict";
 import { EmiBankComparison } from "@/components/EmiBankComparison";
 
 export const dynamic = "force-dynamic";
 
-export default function RoiLabPage() {
-  const db = getDb();
-  const properties = db.prepare("SELECT * FROM properties").all().map(mapPropertyRow);
+export default async function RoiLabPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ slug?: string; token?: string; asset?: string }>;
+}) {
+  const params = await searchParams;
+  const properties = listPublishedProperties();
 
-  const benchmarks = ASSET_CLASSES.map((cls) => {
-    const items = properties.filter((p) => p.assetClass === cls);
-    const avgIrr =
-      items.length > 0
-        ? (items.reduce((s, p) => s + p.targetIrr, 0) / items.length).toFixed(1)
-        : "0";
-    const avgYield =
-      items.length > 0
-        ? (items.reduce((s, p) => s + p.rentalYieldPct, 0) / items.length).toFixed(1)
-        : "0";
-    const avgApp =
-      items.length > 0
-        ? (items.reduce((s, p) => s + p.appreciationPct, 0) / items.length).toFixed(1)
-        : "0";
-    const minTicket =
-      items.length > 0 ? Math.min(...items.map((p) => p.minInvestmentInr)) : 0;
-    return { cls, count: items.length, avgIrr, avgYield, avgApp, minTicket };
-  });
+  const fallbackSlug =
+    params.slug ||
+    (params.asset === "commercial" ? "sector-144-noida-expressway-commercial" : "");
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <span className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-          Valera Quantitative Desk
-        </span>
-        <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-          Real Estate ROI &amp; Wealth Compounding Lab
+    <div className="mx-auto max-w-7xl px-4 py-8 pb-20 sm:px-6">
+      <div className="mb-8 border-b border-[#172820]/12 pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#745834]">
+          The House of Luxmi &amp; Raadha · ROI Lab
+        </p>
+        <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#172820] sm:text-5xl">
+          Cash needed, cost to hold &amp; break-even sale price
         </h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          Model rental cashflow vs capital appreciation across Residential, Plots,
-          Agriculture Land, Commercial, and Warehouse portfolios.
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#36453D]">
+          All figures use deterministic integer-paise arithmetic and separate documented records from buyer assumptions. Land parcels do not fabricate rental yield or automatic residential loan eligibility.
         </p>
       </div>
 
-      <div className="mb-8">
-        <SmartBudgetPlanner properties={properties} />
-      </div>
+      <RoiLabStrict
+        properties={properties}
+        initialSlug={fallbackSlug}
+        initialToken={params.token || ""}
+      />
 
-      <RoiSimulator allowRateEditing />
-
-      <div className="mt-8">
+      <details className="mt-10 rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] p-5">
+        <summary className="cursor-pointer font-display text-2xl font-semibold text-[#172820]">
+          Bank Financing Reference Rates (Optional Comparison)
+        </summary>
+        <p className="mt-1 mb-4 text-xs text-[#4C5851]">
+          Indicative public bank rate bands only. Actual sanction depends on borrower profile, property legal clearance, and lender valuation.
+        </p>
         <EmiBankComparison />
-      </div>
-
-      {/* Live Asset Class Yield Comparison Matrix */}
-      <div className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-[#0D1714]">
-        <div className="border-b border-white/10 px-6 py-4">
-          <h2 className="text-lg font-bold text-white">
-            Asset Class Yield &amp; Appreciation Benchmark
-          </h2>
-          <p className="text-xs text-zinc-400">
-            Live averages computed from active Valera inventory
-          </p>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-white/10 bg-[#070D0B] text-xs uppercase text-zinc-400">
-              <tr>
-                <th className="px-6 py-3.5">Asset Class</th>
-                <th className="px-6 py-3.5">Avg. Rental Yield</th>
-                <th className="px-6 py-3.5">Avg. Appreciation</th>
-                <th className="px-6 py-3.5">Blended Target IRR</th>
-                <th className="px-6 py-3.5">Starting Ticket</th>
-                <th className="px-6 py-3.5 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {benchmarks.map((b) => {
-                const meta = ASSET_CLASS_META[b.cls];
-                return (
-                  <tr key={b.cls} className="hover:bg-white/[0.02]">
-                    <td className="px-6 py-4 font-semibold text-white">
-                      <span
-                        className="mr-2 inline-block h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: meta.color }}
-                      />
-                      {b.cls}
-                    </td>
-                    <td className="px-6 py-4 font-semibold text-emerald-400">
-                      {b.avgYield}% p.a.
-                    </td>
-                    <td className="px-6 py-4 font-semibold text-amber-300">
-                      {b.avgApp}% p.a.
-                    </td>
-                    <td className="px-6 py-4 font-bold text-white">{b.avgIrr}%</td>
-                    <td className="px-6 py-4 text-zinc-300">
-                      {formatInrCompact(b.minTicket)}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <Link
-                        href={`/explore?assetClass=${encodeURIComponent(b.cls)}`}
-                        className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500 hover:text-zinc-950"
-                      >
-                        View {b.count} Deals →
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      </details>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type ValeraTheme = "dark" | "light";
+export type ValeraTheme = "light" | "dark";
 
 interface ThemeContextValue {
   theme: ValeraTheme;
@@ -17,22 +17,26 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: "light",
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
+/**
+ * Defaults to "light" (Royal Ivory #F7F3EA + Imperial Burgundy #310D19 Heritage Day Palette)
+ * with toggle to "dark" (Deep Oxblood #230811 + Imperial Burgundy Evening Salon).
+ */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ValeraTheme>("dark");
+  const [theme, setThemeState] = useState<ValeraTheme>("light");
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("valera_theme") as ValeraTheme | null;
-      const initial: ValeraTheme = saved === "light" ? "light" : "dark";
+      const saved = localStorage.getItem("lr_theme") as ValeraTheme | null;
+      const initial: ValeraTheme = saved === "dark" ? "dark" : "light";
       setThemeState(initial);
       document.documentElement.setAttribute("data-theme", initial);
     } catch {
-      document.documentElement.setAttribute("data-theme", "dark");
+      document.documentElement.setAttribute("data-theme", "light");
     }
   }, []);
 
@@ -40,14 +44,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setThemeState(next);
     document.documentElement.setAttribute("data-theme", next);
     try {
-      localStorage.setItem("valera_theme", next);
+      localStorage.setItem("lr_theme", next);
     } catch {
       // ignore storage errors
     }
   }
 
   function toggleTheme() {
-    setTheme(theme === "dark" ? "light" : "dark");
+    setTheme(theme === "light" ? "dark" : "light");
   }
 
   return (

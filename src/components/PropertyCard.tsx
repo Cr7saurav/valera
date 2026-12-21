@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   Heart,
   MapPin,
@@ -8,6 +9,8 @@ import {
   ArrowUpRight,
   Scale,
   Award,
+  Building2,
+  Palette,
 } from "lucide-react";
 import { ASSET_CLASS_META, formatInrCompact } from "@/lib/format";
 import {
@@ -55,12 +58,13 @@ export function PropertyCard({
     .join(" ");
 
   return (
-    <div
+    <motion.div
+      whileHover={{ y: -4, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } }}
       onClick={() => onSelect?.(property)}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-[#0A1411] transition-all duration-300 ${
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-[#1C1724] transition-colors duration-300 ${
         selected
-          ? "border-[#D9B664]/80 ring-1 ring-[#D9B664]/45 shadow-xl shadow-[#D9B664]/10"
-          : "border-white/[0.09] hover:-translate-y-0.5 hover:border-emerald-500/45 hover:shadow-xl hover:shadow-black/50"
+          ? "border-[#DDBD81]/80 ring-1 ring-[#DDBD81]/45 shadow-xl shadow-[#DDBD81]/10"
+          : "border-white/[0.1] hover:border-[#DDBD81]/60 hover:shadow-xl hover:shadow-black/50"
       } ${onSelect ? "cursor-pointer" : ""}`}
     >
       <div className="media-overlay relative h-44 w-full overflow-hidden bg-[#060D0A]">
@@ -71,61 +75,66 @@ export function PropertyCard({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A1411] via-black/20 to-black/40" />
 
-        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-          <span
-            style={{
-              backgroundColor: "rgba(5, 10, 8, 0.8)",
-              borderColor: meta.borderTint,
-              color: meta.badgeText,
-            }}
-            className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-md"
-          >
-            {property.assetClass}
-          </span>
-          <span className="num-tabular inline-flex items-center gap-1 rounded-full border border-[#D9B664]/40 bg-black/65 px-2 py-0.5 text-[10px] font-bold text-[#E6CA82] backdrop-blur-md">
-            <Award className="h-3 w-3" />
-            {alpha.totalScore}/100
-          </span>
-        </div>
+        <div className="absolute top-2.5 right-2.5 left-2.5 flex items-start justify-between gap-1.5">
+          <div className="flex flex-wrap items-center gap-1">
+            <span
+              style={{
+                backgroundColor: "rgba(5, 10, 8, 0.8)",
+                borderColor: meta.borderTint,
+                color: meta.badgeText,
+              }}
+              className="rounded-full border px-2 py-0.5 text-[10px] font-semibold backdrop-blur-md"
+            >
+              {property.assetClass}
+            </span>
+            <span className="num-tabular inline-flex items-center gap-1 rounded-full border border-[#D9B664]/40 bg-black/65 px-2 py-0.5 text-[10px] font-bold text-[#E6CA82] backdrop-blur-md">
+              <Award className="h-3 w-3" />
+              {alpha.totalScore}/100
+            </span>
+            <span className="inline-flex items-center rounded-full border border-emerald-500/40 bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 backdrop-blur-md">
+              3D
+            </span>
+          </div>
 
-        <div className="absolute top-3 right-3 flex items-center gap-1.5">
-          {onToggleCompare && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleCompare(property);
-              }}
-              title="Compare property"
-              className={`rounded-full border px-2 py-1 text-[10px] font-semibold backdrop-blur-md transition ${
-                compared
-                  ? "border-[#D9B664] bg-[#D9B664] text-zinc-950"
-                  : "border-white/20 bg-black/55 text-zinc-200 hover:border-[#D9B664]/60"
-              }`}
-            >
-              <span className="inline-flex items-center gap-1">
-                <Scale className="h-3 w-3" />
-                {compared ? "Added" : "Compare"}
-              </span>
-            </button>
-          )}
-          {onToggleWatchlist && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleWatchlist(property.id);
-              }}
-              aria-label="Toggle watchlist"
-              className="rounded-full border border-white/20 bg-black/55 p-1.5 text-zinc-200 backdrop-blur-md transition hover:border-[#D9B664]/60 hover:text-[#E6CA82]"
-            >
-              <Heart
-                className={`h-3.5 w-3.5 ${
-                  saved ? "fill-[#E6CA82] text-[#E6CA82]" : ""
+          <div className="flex shrink-0 items-center gap-1">
+            {onToggleCompare && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleCompare(property);
+                }}
+                title="Compare property"
+                className={`rounded-full border px-2 py-1 text-[10px] font-semibold backdrop-blur-md transition ${
+                  compared
+                    ? "border-[#D9B664] bg-[#D9B664] text-zinc-950"
+                    : "border-white/20 bg-black/55 text-zinc-200 hover:border-[#D9B664]/60"
                 }`}
-              />
-            </button>
-          )}
+              >
+                <span className="inline-flex items-center gap-1">
+                  <Scale className="h-3 w-3" />
+                  {compared ? "Added" : "Compare"}
+                </span>
+              </button>
+            )}
+            {onToggleWatchlist && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleWatchlist(property.id);
+                }}
+                aria-label="Toggle watchlist"
+                className="rounded-full border border-white/20 bg-black/55 p-1.5 text-zinc-200 backdrop-blur-md transition hover:border-[#D9B664]/60 hover:text-[#E6CA82]"
+              >
+                <Heart
+                  className={`h-3.5 w-3.5 ${
+                    saved ? "fill-[#E6CA82] text-[#E6CA82]" : ""
+                  }`}
+                />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between gap-2 text-xs">
@@ -142,12 +151,29 @@ export function PropertyCard({
       </div>
 
       <div className="flex flex-1 flex-col p-4">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+          <span className="inline-flex items-center gap-1 font-semibold text-emerald-400">
+            <Building2 className="h-3 w-3 shrink-0" />
+            <span className="max-w-[140px] truncate">{property.developerName}</span>
+          </span>
+          <span className="rounded-full border border-[#D9B664]/30 bg-[#D9B664]/10 px-2 py-0.5 font-medium text-[#E6CA82]">
+            {property.projectStatus.split("•")[0].trim()}
+          </span>
+        </div>
+
         <h3 className="line-clamp-1 text-[15px] font-bold tracking-tight text-white group-hover:text-[#E6CA82]">
           {property.title}
         </h3>
         <p className="mt-0.5 line-clamp-1 text-xs text-zinc-400">
           {property.microMarket}
         </p>
+
+        {property.projectTheme && (
+          <div className="mt-2 inline-flex w-fit max-w-full items-center gap-1 rounded-md border border-white/10 bg-[#050A08] px-2 py-0.5 text-[10px] text-zinc-300">
+            <Palette className="h-3 w-3 shrink-0 text-[#D9B664]" />
+            <span className="truncate">{property.projectTheme}</span>
+          </div>
+        )}
 
         {/* Market Unit Rate + Mini Sparkline */}
         <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#060C0A] px-3 py-2">
@@ -282,6 +308,6 @@ export function PropertyCard({
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

@@ -92,9 +92,9 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
         <div className="mb-5">
           <div className="mb-3 flex items-center gap-2.5">
             <ValeraLogo size={32} showWordmark={false} />
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#B99A61]/45 bg-[#310D19] px-3 py-1 text-xs font-medium text-[#E2C188]">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Valera Private Investor Desk
+              Luxmi Raadha Private Advisory Desk
             </div>
           </div>
           <h2 className="font-display text-2xl font-semibold text-white">
@@ -206,7 +206,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-60"
+            className="valera-gold-pill flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {mode === "login" ? "Sign In" : "Create Investor Account"}
@@ -214,7 +214,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
         </form>
 
         <p className="mt-4 text-center text-xs text-zinc-400">
-          {mode === "login" ? "New to Valera?" : "Already have an account?"}{" "}
+          {mode === "login" ? "New to Luxmi Raadha?" : "Already have an account?"}{" "}
           <button
             type="button"
             onClick={() => {

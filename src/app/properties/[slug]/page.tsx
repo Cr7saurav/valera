@@ -28,6 +28,7 @@ import { EmiBankComparison } from "@/components/EmiBankComparison";
 import { FloorPlanExplorer } from "@/components/FloorPlanExplorer";
 import { PropertyActionBar } from "@/components/PropertyActionBar";
 import { PropertyCard } from "@/components/PropertyCard";
+import { Property3DExplorer } from "@/components/Property3DExplorer";
 
 export const dynamic = "force-dynamic";
 
@@ -47,10 +48,31 @@ export default async function PropertyDetailPage({
   }
 
   const property = mapPropertyRow(row);
+  if (property.publishStatus && property.publishStatus !== "published") {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-12 pb-20 sm:px-6">
+        <Link
+          href="/land"
+          className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[#4C5851] hover:text-[#172820]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Land Catalog
+        </Link>
+        <div className="mt-6 rounded-2xl border-2 border-[#9B2C2C]/35 bg-[#FCFAF6] p-8">
+          <h1 className="font-display text-3xl font-semibold text-[#172820]">
+            {property.title} is currently {property.publishStatus}
+          </h1>
+          <p className="mt-2 text-sm text-[#36453D]">
+            This parcel is no longer open for booking. Browse active verified parcels on the Land page.
+          </p>
+        </div>
+      </div>
+    );
+  }
   const relatedRows = db
     .prepare(
       `SELECT * FROM properties
-       WHERE id != ? AND (city = ? OR asset_class = ?)
+       WHERE id != ? AND publish_status = 'published' AND (city = ? OR asset_class = ?)
        ORDER BY CASE WHEN city = ? AND asset_class = ? THEN 0 WHEN city = ? THEN 1 ELSE 2 END, target_irr DESC
        LIMIT 3`
     )
@@ -100,7 +122,18 @@ export default async function PropertyDetailPage({
     property.title.toLowerCase().includes("150");
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="pb-24 md:pb-12">
+      {/* Full-Viewport Interactive 3D MapLibre + Three.js Digital Twin Stage */}
+      <section className="relative w-full border-b border-white/10">
+        <Property3DExplorer
+          key={property.slug}
+          property={property}
+          alphaScore={alpha.totalScore}
+          alphaTier={alpha.tierLabel}
+        />
+      </section>
+
+      <div id="dossier" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/explore"
@@ -140,9 +173,25 @@ export default async function PropertyDetailPage({
           </div>
 
           <div className="p-6">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-300">
-              <ShieldCheck className="h-4 w-4" />
-              <span>{property.titleStatus}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-300">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4" />
+                <span>{property.titleStatus}</span>
+              </span>
+              <Link
+                href={`/developers?builder=${encodeURIComponent(property.developerSlug)}`}
+                className="rounded-full border border-[#D9B664]/45 bg-[#D9B664]/10 px-3 py-1 text-[11px] font-semibold text-[#E6CA82] transition hover:bg-[#D9B664] hover:text-zinc-950"
+              >
+                All {property.developerName} Projects →
+              </Link>
+            </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-semibold text-emerald-300">
+                Status: {property.projectStatus}
+              </span>
+              <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-medium text-zinc-200">
+                Theme: {property.projectTheme}
+              </span>
             </div>
             <h1 className="font-display mt-2 text-3xl font-semibold text-white sm:text-4xl">
               {property.title}
@@ -336,7 +385,7 @@ export default async function PropertyDetailPage({
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#E6CA82]">
                   <Award className="h-4 w-4" />
-                  Valera Alpha Underwriting Score
+                  Luxmi Raadha Alpha Underwriting Score
                 </span>
                 <span className="num-tabular text-sm font-bold text-white">
                   {alpha.totalScore} / 100
@@ -381,7 +430,7 @@ export default async function PropertyDetailPage({
                 {property.investorVerdict && (
                   <div className="rounded-2xl border border-[#D9B664]/35 bg-[#D9B664]/10 p-4">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-[#E6CA82]">
-                      Valera Investor Decision Verdict
+                      Luxmi Raadha Investor Decision Verdict
                     </span>
                     <p className="mt-1.5 text-xs font-medium leading-relaxed text-white">
                       {property.investorVerdict}
@@ -632,6 +681,7 @@ export default async function PropertyDetailPage({
           sheets; final allotment pricing depends on plot facing, floor rise, and
           authority charges.
         </span>
+      </div>
       </div>
     </div>
   );

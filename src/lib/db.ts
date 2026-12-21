@@ -2,13 +2,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { hashPassword } from "./auth";
+import { resolveDeveloperSlug } from "./builders";
+import { TOP_BUILDER_EXPANSION_PROJECTS } from "./new-projects-seed";
+import { DEFAULT_DESTINATIONS, type CollectionSlug, type DestinationRecord } from "./placeTaxonomy";
 import { calculateRoiProjection } from "./roi";
 import type {
   AssetClass,
   ConnectivityPoint,
   FloorPlanVariant,
   Property,
+  PublishStatus,
   RiskTier,
+  SeedPropertyInput,
   UpcomingCatalyst,
 } from "./types";
 
@@ -17,11 +22,34 @@ const globalForDb = globalThis as unknown as {
 };
 
 function getDbPath(): string {
-  const dataDir = path.join(process.cwd(), "data");
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  if (process.env.VALERA_DB_PATH) {
+    const customDir = path.dirname(process.env.VALERA_DB_PATH);
+    if (!fs.existsSync(customDir)) {
+      fs.mkdirSync(customDir, { recursive: true });
+    }
+    return process.env.VALERA_DB_PATH;
   }
-  return path.join(dataDir, "valera.db");
+
+  const localDir = path.join(process.cwd(), "data");
+  try {
+    if (!fs.existsSync(localDir)) {
+      fs.mkdirSync(localDir, { recursive: true });
+    }
+    fs.accessSync(localDir, fs.constants.W_OK);
+    return path.join(localDir, "valera.db");
+  } catch {
+    // Fallback for read-only serverless runtimes (e.g. Vercel /var/task)
+    const tmpDir = path.join("/tmp", "valera-data");
+    if (!fs.existsSync(tmpDir)) {
+      fs.mkdirSync(tmpDir, { recursive: true });
+    }
+    const localSeed = path.join(localDir, "valera.db");
+    const tmpTarget = path.join(tmpDir, "valera.db");
+    if (!fs.existsSync(tmpTarget) && fs.existsSync(localSeed)) {
+      fs.copyFileSync(localSeed, tmpTarget);
+    }
+    return tmpTarget;
+  }
 }
 
 function ensureColumn(db: DatabaseSync, table: string, column: string, definition: string) {
@@ -69,7 +97,10 @@ function initSchema(db: DatabaseSync) {
       catalyst_tag TEXT NOT NULL DEFAULT 'Expressway Corridor',
       source_benchmark TEXT NOT NULL DEFAULT '99acres & MagicBricks Market Data',
       nearby_projects_json TEXT NOT NULL DEFAULT '[]',
-      developer_name TEXT NOT NULL DEFAULT 'Valera Curated SPV',
+      developer_name TEXT NOT NULL DEFAULT 'Luxmi Raadha Curated Offering',
+      developer_slug TEXT NOT NULL DEFAULT 'regional-partners',
+      project_status TEXT NOT NULL DEFAULT 'Verified Active',
+      project_theme TEXT NOT NULL DEFAULT 'Institutional Corridor Living',
       rera_or_approval_id TEXT NOT NULL DEFAULT 'RERA / Authority Verified',
       unit_configurations TEXT NOT NULL DEFAULT '',
       all_in_charges_note TEXT NOT NULL DEFAULT '',
@@ -134,6 +165,52 @@ function initSchema(db: DatabaseSync) {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
       FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE SET NULL
     );
+
+    CREATE TABLE IF NOT EXISTS destinations (
+      slug TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      state TEXT NOT NULL,
+      collections_json TEXT NOT NULL DEFAULT '[]',
+      aliases_json TEXT NOT NULL DEFAULT '[]',
+      headline TEXT NOT NULL DEFAULT '',
+      story_lead TEXT NOT NULL DEFAULT '',
+      cultural_sources_json TEXT NOT NULL DEFAULT '[]',
+      approach_note TEXT NOT NULL DEFAULT '',
+      planning_note TEXT NOT NULL DEFAULT '',
+      latitude REAL NOT NULL DEFAULT 25.3708,
+      longitude REAL NOT NULL DEFAULT 86.4734,
+      hero_image TEXT,
+      hero_caption TEXT NOT NULL DEFAULT '',
+      is_primary_origin INTEGER NOT NULL DEFAULT 0,
+      publish_status TEXT NOT NULL DEFAULT 'published',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS roi_scenarios (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      share_token TEXT NOT NULL UNIQUE,
+      user_id INTEGER,
+      property_id INTEGER,
+      property_slug TEXT NOT NULL DEFAULT '',
+      property_title TEXT NOT NULL DEFAULT '',
+      snapshot_asking_price_inr INTEGER,
+      inputs_json TEXT NOT NULL,
+      result_json TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+      FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE SET NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS funnel_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_name TEXT NOT NULL,
+      destination_slug TEXT NOT NULL DEFAULT '',
+      property_slug TEXT NOT NULL DEFAULT '',
+      asset_class TEXT NOT NULL DEFAULT '',
+      source_page TEXT NOT NULL DEFAULT '',
+      meta_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   ensureColumn(db, "users", "phone", "TEXT NOT NULL DEFAULT ''");
@@ -144,7 +221,10 @@ function initSchema(db: DatabaseSync) {
   ensureColumn(db, "properties", "catalyst_tag", "TEXT NOT NULL DEFAULT 'Expressway Corridor'");
   ensureColumn(db, "properties", "source_benchmark", "TEXT NOT NULL DEFAULT '99acres & MagicBricks Market Data'");
   ensureColumn(db, "properties", "nearby_projects_json", "TEXT NOT NULL DEFAULT '[]'");
-  ensureColumn(db, "properties", "developer_name", "TEXT NOT NULL DEFAULT 'Valera Curated SPV'");
+  ensureColumn(db, "properties", "developer_name", "TEXT NOT NULL DEFAULT 'Luxmi Raadha Curated Offering'");
+  ensureColumn(db, "properties", "developer_slug", "TEXT NOT NULL DEFAULT 'regional-partners'");
+  ensureColumn(db, "properties", "project_status", "TEXT NOT NULL DEFAULT 'Verified Active'");
+  ensureColumn(db, "properties", "project_theme", "TEXT NOT NULL DEFAULT 'Institutional Corridor Living'");
   ensureColumn(db, "properties", "rera_or_approval_id", "TEXT NOT NULL DEFAULT 'Verified'");
   ensureColumn(db, "properties", "unit_configurations", "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, "properties", "all_in_charges_note", "TEXT NOT NULL DEFAULT ''");
@@ -155,6 +235,10 @@ function initSchema(db: DatabaseSync) {
   ensureColumn(db, "properties", "appreciation_thesis", "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, "properties", "connectivity_json", "TEXT NOT NULL DEFAULT '[]'");
   ensureColumn(db, "properties", "upcoming_projects_json", "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(db, "properties", "publish_status", "TEXT NOT NULL DEFAULT 'published'");
+  ensureColumn(db, "properties", "parcel_subtype", "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, "properties", "checked_date", "TEXT NOT NULL DEFAULT '2026-12-19'");
+  ensureColumn(db, "properties", "uncertainty_note", "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, "inquiries", "city", "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, "inquiries", "investment_goal", "TEXT NOT NULL DEFAULT 'Wealth & Appreciation'");
   ensureColumn(db, "inquiries", "financing_mode", "TEXT NOT NULL DEFAULT 'Bank Loan / Flexible'");
@@ -162,49 +246,11 @@ function initSchema(db: DatabaseSync) {
   ensureColumn(db, "inquiries", "visit_slot", "TEXT NOT NULL DEFAULT 'Weekend Site Visit'");
   ensureColumn(db, "inquiries", "admin_notes", "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, "inquiries", "lead_score", "INTEGER NOT NULL DEFAULT 75");
-}
-
-interface SeedPropertyInput {
-  slug: string;
-  title: string;
-  assetClass: AssetClass;
-  city: string;
-  state: string;
-  microMarket: string;
-  latitude: number;
-  longitude: number;
-  areaDisplay: string;
-  unitLabel: string;
-  entryRateInr: number;
-  marketBenchmarkInr: number;
-  catalystTag: string;
-  sourceBenchmark: string;
-  nearbyProjects: string[];
-  developerName: string;
-  reraOrApprovalId: string;
-  unitConfigurations: string;
-  allInChargesNote: string;
-  projectUniqueness: string;
-  investorVerdict: string;
-  floorPlans: FloorPlanVariant[];
-  currentRentalInfo: string;
-  appreciationThesis: string;
-  connectivity: ConnectivityPoint[];
-  upcomingProjects: UpcomingCatalyst[];
-  totalValuationInr: number;
-  minInvestmentInr: number;
-  targetIrr: number;
-  rentalYieldPct: number;
-  appreciationPct: number;
-  holdingPeriodYears: number;
-  occupancyPct: number;
-  fundedPct: number;
-  riskTier: RiskTier;
-  titleStatus: string;
-  summary: string;
-  highlights: string[];
-  imageUrl: string;
-  isFeatured: boolean;
+  ensureColumn(db, "inquiries", "source_page", "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, "inquiries", "destination_slug", "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, "inquiries", "intent_type", "TEXT NOT NULL DEFAULT 'visit_request'");
+  ensureColumn(db, "inquiries", "marketing_consent", "INTEGER NOT NULL DEFAULT 0");
+  ensureColumn(db, "inquiries", "dedup_key", "TEXT NOT NULL DEFAULT ''");
 }
 
 const SEED_PROPERTIES: SeedPropertyInput[] = [
@@ -1061,8 +1107,8 @@ const SEED_PROPERTIES: SeedPropertyInput[] = [
     city: "Noida",
     state: "Uttar Pradesh",
     microMarket: "Sector 150 Yamuna Riverfront & Orchard Belt",
-    latitude: 28.4165,
-    longitude: 77.4872,
+    latitude: 28.41726,
+    longitude: 77.49160,
     areaDisplay: "2,350 – 3,200 sq.ft (3.5 & 5 BHK Residences)",
     unitLabel: "sq.ft",
     entryRateInr: 13_300,
@@ -2565,107 +2611,88 @@ const SEED_PROPERTIES: SeedPropertyInput[] = [
     imageUrl: "/images/commercial.jpg",
     isFeatured: false,
   },
-  {
-    slug: "jewar-yamuna-expressway-logistics-park",
-    title: "Jewar Airport Grade-A Logistics & Warehouse Hub",
-    assetClass: "Warehouse",
-    city: "Jewar / Greater Noida",
-    state: "Uttar Pradesh",
-    microMarket: "Yamuna Expressway Industrial Sector",
-    latitude: 28.123,
-    longitude: 77.557,
-    areaDisplay: "1,300 – 25,000 sq.ft (FM2 Bays & Anchor Blocks)",
-    unitLabel: "sq.ft",
-    entryRateInr: 3_450,
-    marketBenchmarkInr: 4_100,
-    catalystTag: "Jewar Air-Cargo + Logistics Corridor",
-    sourceBenchmark: "YEIDA Sectors 28/29/32/33 & 99acres 2025–26 (₹2,322–₹4,180/sq.ft resale)",
-    nearbyProjects: ["Noida Int'l Airport Cargo", "Film City Sector 21", "EPE Logistics"],
-    developerName: "Valera Industrial & Warehousing SPV",
-    reraOrApprovalId: "YEIDA Industrial Approved • Fire & Pollution NOC Cleared",
-    unitConfigurations: "1,300 sq.ft Bay (₹45 L) • 2,900 sq.ft Cold Unit (₹1 Cr) • 10,000 sq.ft Block (₹3.45 Cr) • 25,000 sq.ft Anchor (₹8.50 Cr)",
-    allInChargesNote: "₹3,450/sq.ft entry • 9-year 3PL lease @ ₹26–₹31/sq.ft/mo with 5% annual escalation",
-    projectUniqueness:
-      "Built-to-suit Grade-A air-cargo & cold-chain fulfillment facility 10 mins from Jewar Airport Cargo Terminal with 20 dock levelers and rooftop solar.",
-    investorVerdict:
-      "HIGHEST RENTAL YIELD IN ENTIRE VALERA PORTFOLIO (9.2%–9.8%): Ticket tiers from ₹45 L institutional bay up to ₹8.50 Cr anchor MMLP box.",
-    floorPlans: [
-      {
-        label: "1,300 sq.ft FM2 Bay Share",
-        area: "1,300 sq.ft FM2 Warehouse",
-        priceInr: 4_500_000,
-        monthlyRentRange: "₹34,500/mo gross (9.2%)",
-        yieldPct: 9.2,
-        layoutImageUrl: "/images/warehouse.jpg",
-        bestFor: "Entry ₹45 L Cashflow Yield",
-      },
-      {
-        label: "2,900 sq.ft Cold-Chain Unit",
-        area: "2,900 sq.ft Temp-Controlled",
-        priceInr: 10_000_000,
-        monthlyRentRange: "₹78,000/mo gross (9.4%)",
-        yieldPct: 9.4,
-        layoutImageUrl: "/images/warehouse.jpg",
-        bestFor: "Pharma / Air-Cargo 3PL Lock-In",
-      },
-      {
-        label: "10,000 sq.ft Logistics Block",
-        area: "10,000 sq.ft Dedicated Bay",
-        priceInr: 34_500_000,
-        monthlyRentRange: "₹2.76 L/mo gross (9.6%)",
-        yieldPct: 9.6,
-        layoutImageUrl: "/images/warehouse.jpg",
-        bestFor: "Direct HNI Industrial Lease",
-      },
-      {
-        label: "25,000 sq.ft Anchor Box (MMLP)",
-        area: "25,000 sq.ft Grade-A Box",
-        priceInr: 85_000_000,
-        monthlyRentRange: "₹6.95 L/mo gross (9.8%)",
-        yieldPct: 9.8,
-        layoutImageUrl: "/images/warehouse.jpg",
-        bestFor: "Family Office Anchor Logistics",
-      },
-    ],
-    currentRentalInfo:
-      "9.2% gross (~8.6% net) industrial yield backed by a 9-year 3PL/e-commerce fulfillment lease at ₹26–₹31/sq.ft/month.",
-    appreciationThesis:
-      "Grade-A warehousing near North India's largest upcoming air-cargo hub (Jewar) combines bond-like 9.2% rental cashflows with industrial land appreciation.",
-    connectivity: [
-      { label: "Jewar Airport Air-Cargo Complex", distance: "10 mins (7.5 km)" },
-      { label: "Yamuna Expressway Freight Ramp", distance: "4 mins (2.0 km)" },
-      { label: "Eastern Peripheral Expressway (EPE)", distance: "18 mins" },
-      { label: "Dadri Multi-Modal Logistics Hub", distance: "28 mins" },
-    ],
-    upcomingProjects: [
-      { name: "Noida International Airport Air-Cargo Terminal", timeline: "2026–2027", impact: "Makes Jewar NCR's #1 pharma, electronics & air-freight hub" },
-      { name: "YEIDA Logistics & Apparel Park Sectors", timeline: "2027–2028", impact: "Sustained demand for Grade-A 12m clear-height warehousing" },
-      { name: "Dedicated Freight Corridor Rail Siding", timeline: "2028", impact: "Lowers multimodal haulage cost, boosting tenant retention" },
-    ],
-    totalValuationInr: 380_000_000,
-    minInvestmentInr: 4_500_000,
-    targetIrr: 18.4,
-    rentalYieldPct: 9.2,
-    appreciationPct: 9.2,
-    holdingPeriodYears: 5,
-    occupancyPct: 100,
-    fundedPct: 79,
-    riskTier: "Core-Plus",
-    titleStatus: "Industrial Approved • FM2 Super-Flat Floor",
-    summary:
-      "Built-to-suit Grade-A air-cargo & 3PL fulfillment warehouse near Jewar International Airport delivering 9.2% gross industrial yield with 9-year institutional lease lock-in.",
-    highlights: [
-      "9.2% gross rental yield — highest cashflow tier in Valera portfolio",
-      "Direct air-cargo proximity to Noida International Airport (Jewar)",
-      "20 automated dock levelers + rooftop solar revenue offset",
-      "9-year corporate 3PL lease with 5% annual escalation clause",
-    ],
-    imageUrl: "/images/warehouse.jpg",
-    isFeatured: false,
-  },
 ];
 
-const SEED_VERSION = "valera_sector150_complete_v9";
+const PROJECT_IMAGE_MAP: Record<string, string> = {
+  "ace-golfshire-sector-150-noida": "/images/projects/ace-golfshire-sector-150-noida.jpg",
+  "ace-parkway-sector-150-noida": "/images/projects/ace-parkway-sector-150-noida.jpg",
+  "ace-terra-sector-22d-yamuna-expressway": "/images/projects/ace-terra-sector-22d-yamuna-expressway.webp",
+  "anugrah-homes-jattari-jewar-plots": "/images/projects/anugrah-homes-jattari-jewar-plots.webp",
+  "ats-le-grandiose-sector-150-noida": "/images/projects/ats-le-grandiose-sector-150-noida.jpg",
+  "ats-pious-hideaways-sector-150-noida": "/images/projects/ats-pious-hideaways-sector-150-noida.jpg",
+  "ats-pious-orchards-sector-150-noida": "/images/projects/ats-pious-orchards-sector-150-noida.jpg",
+  "ats-pristine-golf-villas-sector-150-noida": "/images/projects/ats-pristine-golf-villas-sector-150-noida.jpg",
+  "ats-tourmaline-sector-109-gurugram": "/images/projects/ats-tourmaline-sector-109-gurugram.jpg",
+  "dehradun-commercial-hospitality-plaza": "/images/projects/dehradun-commercial-hospitality-plaza.jpg",
+  "dehradun-rajpur-foothills-plots": "/images/projects/dehradun-rajpur-foothills-plots.jpg",
+  "dlf-privana-west-sector-76-gurugram": "/images/projects/dlf-privana-west-sector-76-gurugram.jpg",
+  "dlf-the-arbour-sector-63-gurugram": "/images/projects/dlf-the-arbour-sector-63-gurugram.jpg",
+  "eldeco-fairway-reserve-sector-80-gurugram": "/images/projects/eldeco-fairway-reserve-sector-80-gurugram.png",
+  "eldeco-live-by-the-greens-sector-150-noida": "/images/projects/eldeco-live-by-the-greens-sector-150-noida.jpg",
+  "emaar-amaris-sector-62-gurugram": "/images/projects/emaar-amaris-sector-62-gurugram.jpg",
+  "emaar-urban-oasis-sector-62-gurugram": "/images/projects/emaar-urban-oasis-sector-62-gurugram.jpg",
+  "godrej-aristocrat-sector-49-gurugram": "/images/projects/godrej-aristocrat-sector-49-gurugram.webp",
+  "godrej-nest-sector-150-noida": "/images/projects/godrej-nest-sector-150-noida.jpg",
+  "godrej-nurture-sector-150-noida": "/images/projects/godrej-nurture-sector-150-noida.webp",
+  "godrej-palm-retreat-sector-150-noida": "/images/projects/godrej-palm-retreat-sector-150-noida.webp",
+  "godrej-zenith-sector-89-gurugram": "/images/projects/godrej-zenith-sector-89-gurugram.webp",
+  "jim-corbett-managed-agro-eco-estates": "/images/projects/jim-corbett-managed-agro-eco-estates.jpg",
+  "m3m-capital-sector-113-gurugram": "/images/projects/m3m-capital-sector-113-gurugram.webp",
+  "m3m-mansion-sector-113-gurugram": "/images/projects/m3m-mansion-sector-113-gurugram.webp",
+  "mahagun-meadows-sector-150-noida": "/images/projects/mahagun-meadows-sector-150-noida.jpg",
+  "max-antara-wellness-sector-150-noida": "/images/projects/max-antara-wellness-sector-150-noida.jpg",
+  "max-estate-128-noida-expressway": "/images/projects/max-estate-128-noida-expressway.jpg",
+  "max-estate-360-sector-36a-gurugram": "/images/projects/max-estate-360-sector-36a-gurugram.jpg",
+  "maxpine-skyline-aero-homes-jattari-jewar": "/images/projects/maxpine-skyline-aero-homes-jattari-jewar.jpg",
+  "nandini-greens-garhmukteshwar-plots": "/images/projects/nandini-greens-garhmukteshwar-plots.jpg",
+  "prateek-canary-sector-150-noida": "/images/projects/prateek-canary-sector-150-noida.webp",
+  "prateek-stylome-sector-45-noida": "/images/projects/prateek-stylome-sector-45-noida.webp",
+  "rishikesh-ganga-valley-wellness-residences": "/images/projects/rishikesh-ganga-valley-wellness-residences.jpg",
+  "samridhi-daksh-avenue-sector-150-noida": "/images/projects/samridhi-daksh-avenue-sector-150-noida.webp",
+  "samridhi-luxuriya-avenue-sector-150-noida": "/images/projects/samridhi-luxuriya-avenue-sector-150-noida.jpg",
+  "sector-144-noida-expressway-commercial": "/images/projects/sector-144-noida-expressway-commercial.jpg",
+  "sector-145-noida-sez-residential-commercial-plots": "/images/projects/sector-145-noida-sez-residential-commercial-plots.jpg",
+  "tata-eureka-park-sector-150-noida": "/images/projects/tata-eureka-park-sector-150-noida.jpg",
+  "tata-la-vida-sector-113-gurugram": "/images/projects/tata-la-vida-sector-113-gurugram.jpg",
+};
+
+function deriveProjectStatus(p: SeedPropertyInput): string {
+  if (p.projectStatus) return p.projectStatus;
+  const hay = `${p.reraOrApprovalId} ${p.titleStatus} ${p.microMarket} ${p.summary}`.toLowerCase();
+  if (hay.includes("ready to move") || hay.includes("completed oc") || hay.includes("oc received")) {
+    return "Ready to Move • OC / Registry Active";
+  }
+  if (hay.includes("2026") || hay.includes("2027") || hay.includes("nearing possession")) {
+    return "Nearing Possession • Phased Handover 2026–27";
+  }
+  if (hay.includes("freehold") || hay.includes("registry") || hay.includes("allotment")) {
+    return "Freehold • Authority & Registry Ready";
+  }
+  return "Under Construction • UP-RERA Active";
+}
+
+function deriveProjectTheme(p: SeedPropertyInput): string {
+  if (p.projectTheme) return p.projectTheme;
+  const hay = `${p.catalystTag} ${p.microMarket} ${p.projectUniqueness}`.toLowerCase();
+  if (hay.includes("resort")) return "Resort-Style Waterfront Sanctuary";
+  if (hay.includes("golf")) return "Championship Golf & Low-Density Villas";
+  if (hay.includes("smart")) return "App-Controlled Smart Residences";
+  if (hay.includes("spanish")) return "Spanish Architecture & Park Courtyards";
+  if (hay.includes("cricket") || hay.includes("sports")) return "Sports City Athletic & Cricket Enclave";
+  if (hay.includes("forest") || hay.includes("green")) return "Biophilic Forest & 80% Open Greens";
+  if (hay.includes("senior") || hay.includes("wellness")) return "Holistic Wellness & Senior Care Residences";
+  if (hay.includes("jewar") || hay.includes("aero")) return "Aviation-Corridor Plotted Township";
+  if (hay.includes("commercial") || hay.includes("sez")) return "SEZ Express-Frontage Commercial & Mixed Use";
+  if (hay.includes("agro") || hay.includes("corbett")) return "Managed Himalayan Agro & Eco-Estate";
+  return p.catalystTag;
+}
+
+const ALL_SEED_PROPERTIES: SeedPropertyInput[] = [
+  ...SEED_PROPERTIES,
+  ...TOP_BUILDER_EXPANSION_PROJECTS,
+];
+
+const SEED_VERSION = "valera_top10_builders_v11";
 
 function seedDatabase(db: DatabaseSync) {
   const metaRow = db
@@ -2684,17 +2711,23 @@ function seedDatabase(db: DatabaseSync) {
         slug, title, asset_class, city, state, micro_market,
         latitude, longitude, area_display, unit_label, entry_rate_inr,
         market_benchmark_inr, catalyst_tag, source_benchmark, nearby_projects_json,
-        developer_name, rera_or_approval_id, unit_configurations, all_in_charges_note,
+        developer_name, developer_slug, project_status, project_theme,
+        rera_or_approval_id, unit_configurations, all_in_charges_note,
         project_uniqueness, investor_verdict, floor_plans_json,
         current_rental_info, appreciation_thesis, connectivity_json, upcoming_projects_json,
         total_valuation_inr, min_investment_inr,
         target_irr, rental_yield_pct, appreciation_pct, holding_period_years,
         occupancy_pct, funded_pct, risk_tier, title_status, summary,
         highlights_json, image_url, is_featured
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-    for (const p of SEED_PROPERTIES) {
+    for (const p of ALL_SEED_PROPERTIES) {
+      const devSlug = p.developerSlug || resolveDeveloperSlug(p.developerName);
+      const projStatus = deriveProjectStatus(p);
+      const projTheme = deriveProjectTheme(p);
+      const resolvedImg = PROJECT_IMAGE_MAP[p.slug] || p.imageUrl;
+
       insertProp.run(
         p.slug,
         p.title,
@@ -2712,6 +2745,9 @@ function seedDatabase(db: DatabaseSync) {
         p.sourceBenchmark,
         JSON.stringify(p.nearbyProjects),
         p.developerName,
+        devSlug,
+        projStatus,
+        projTheme,
         p.reraOrApprovalId,
         p.unitConfigurations,
         p.allInChargesNote,
@@ -2734,7 +2770,7 @@ function seedDatabase(db: DatabaseSync) {
         p.titleStatus,
         p.summary,
         JSON.stringify(p.highlights),
-        p.imageUrl,
+        resolvedImg,
         p.isFeatured ? 1 : 0
       );
     }
@@ -2917,11 +2953,41 @@ function seedDatabase(db: DatabaseSync) {
       96
     );
   }
+
+  const upsertDest = db.prepare(
+    `INSERT OR IGNORE INTO destinations (
+      slug, name, state, collections_json, aliases_json, headline, story_lead,
+      cultural_sources_json, approach_note, planning_note, latitude, longitude,
+      hero_image, hero_caption, is_primary_origin, publish_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+
+  for (const d of DEFAULT_DESTINATIONS) {
+    upsertDest.run(
+      d.slug,
+      d.name,
+      d.state,
+      JSON.stringify(d.collections),
+      JSON.stringify(d.aliases),
+      d.headline,
+      d.storyLead,
+      JSON.stringify(d.culturalContextSources),
+      d.approachAndAccessNote,
+      d.planningAndRestrictionsNote,
+      d.latitude,
+      d.longitude,
+      d.heroImage,
+      d.heroCaption,
+      d.isPrimaryOrigin ? 1 : 0,
+      "published"
+    );
+  }
 }
 
 export function getDb(): DatabaseSync {
   if (!globalForDb.__valeraDb) {
     const db = new DatabaseSync(getDbPath());
+    db.exec("PRAGMA busy_timeout = 8000;");
     initSchema(db);
     seedDatabase(db);
     globalForDb.__valeraDb = db;
@@ -2978,7 +3044,10 @@ export function mapPropertyRow(row: Record<string, unknown>): Property {
     catalystTag: String(row.catalyst_tag || "Expressway Corridor"),
     sourceBenchmark: String(row.source_benchmark || "99acres & MagicBricks Market Data"),
     nearbyProjects,
-    developerName: String(row.developer_name || "Valera Curated SPV"),
+    developerName: String(row.developer_name || "Luxmi Raadha Curated Offering"),
+    developerSlug: String(row.developer_slug || resolveDeveloperSlug(String(row.developer_name || ""))),
+    projectStatus: String(row.project_status || "Verified Active"),
+    projectTheme: String(row.project_theme || "Institutional Corridor Living"),
     reraOrApprovalId: String(row.rera_or_approval_id || "Verified"),
     unitConfigurations: String(row.unit_configurations || ""),
     allInChargesNote: String(row.all_in_charges_note || ""),
@@ -3003,6 +3072,55 @@ export function mapPropertyRow(row: Record<string, unknown>): Property {
     highlights,
     imageUrl: String(row.image_url),
     isFeatured: Boolean(row.is_featured),
+    publishStatus: (String(row.publish_status || "published") as PublishStatus),
+    parcelSubtype: String(row.parcel_subtype || ""),
+    checkedDate: String(row.checked_date || "2026-12-19"),
+    uncertaintyNote: String(row.uncertainty_note || ""),
     createdAt: String(row.created_at),
   };
+}
+
+export function mapDestinationRow(row: Record<string, unknown>): DestinationRecord {
+  const safeParse = <T,>(val: unknown, fallback: T): T => {
+    try {
+      return JSON.parse(String(val || "")) as T;
+    } catch {
+      return fallback;
+    }
+  };
+  return {
+    slug: String(row.slug),
+    name: String(row.name),
+    state: String(row.state),
+    collections: safeParse<CollectionSlug[]>(row.collections_json, []),
+    aliases: safeParse<string[]>(row.aliases_json, []),
+    headline: String(row.headline || ""),
+    storyLead: String(row.story_lead || ""),
+    culturalContextSources: safeParse(row.cultural_sources_json, []),
+    approachAndAccessNote: String(row.approach_note || ""),
+    planningAndRestrictionsNote: String(row.planning_note || ""),
+    latitude: Number(row.latitude || 25.3708),
+    longitude: Number(row.longitude || 86.4734),
+    heroImage: row.hero_image ? String(row.hero_image) : null,
+    heroCaption: String(row.hero_caption || ""),
+    isPrimaryOrigin: Boolean(row.is_primary_origin),
+  };
+}
+
+export function listPublishedDestinations(db: DatabaseSync = getDb()): DestinationRecord[] {
+  const rows = db
+    .prepare(
+      `SELECT * FROM destinations WHERE publish_status = 'published' ORDER BY is_primary_origin DESC, name ASC`
+    )
+    .all() as Record<string, unknown>[];
+  return rows.map(mapDestinationRow);
+}
+
+export function listPublishedProperties(db: DatabaseSync = getDb()): Property[] {
+  const rows = db
+    .prepare(
+      `SELECT * FROM properties WHERE publish_status = 'published' ORDER BY target_irr DESC, is_featured DESC`
+    )
+    .all() as Record<string, unknown>[];
+  return rows.map(mapPropertyRow);
 }

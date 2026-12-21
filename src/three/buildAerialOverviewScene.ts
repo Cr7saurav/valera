@@ -1,0 +1,453 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import type { PropertyDigitalTwinRecord } from '@/lib/project3dRecords';
+import {
+  buildMetricSiteScene,
+  type MetricSiteSceneBundle,
+} from '@/three/buildMetricSiteScene';
+
+export interface ProjectedAerialAnchor {
+  id: string;
+  label: string;
+  subtitle?: string;
+  x: number;
+  y: number;
+  visible: boolean;
+}
+
+export interface AerialSceneController {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  controls: OrbitControls;
+  siteBundle: MetricSiteSceneBundle;
+  setTimeOfDay: (t: number) => void;
+  setConceptVillaVisible: (visible: boolean) => void;
+  highlightSelection: (structureId: string | null, floorNumber: number | null) => void;
+  focusStructure: (structureId: string | null, reducedMotion?: boolean) => void;
+  resetCamera: (isMobile: boolean, reducedMotion?: boolean) => void;
+  pickAtNdc: (ndcX: number, ndcY: number) => { structureId: string; floorNumber?: number } | null;
+  getProjectedAnchors: (width: number, height: number) => ProjectedAerialAnchor[];
+  update: (deltaSec: number) => void;
+  dispose: () => void;
+}
+
+function createHorizonGroundTexture(): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createRadialGradient(
+    size * 0.5,
+    size * 0.5,
+    size * 0.04,
+    size * 0.5,
+    size * 0.5,
+    size * 0.49
+  );
+  grad.addColorStop(0, '#44583c');
+  grad.addColorStop(0.28, '#3b4e35');
+  grad.addColorStop(0.65, '#334232');
+  grad.addColorStop(1, '#263029');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle organic soil & meadow grain without harsh grid tiles
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = 0.6 + Math.random() * 2.2;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(12,18,12,0.045)';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createSkyDomeShader(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      uTopColor: { value: new THREE.Color('#6a8fb3') },
+      uMidColor: { value: new THREE.Color('#c8d5de') },
+      uBottomColor: { value: new THREE.Color('#ebe6dc') },
+    },
+    vertexShader: `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uTopColor;
+      uniform vec3 uMidColor;
+      uniform vec3 uBottomColor;
+      varying vec3 vWorldPos;
+      void main() {
+        float h = clamp(normalize(vWorldPos).y, 0.0, 1.0);
+        vec3 col = mix(uBottomColor, uMidColor, smoothstep(0.0, 0.28, h));
+        col = mix(col, uTopColor, smoothstep(0.28, 0.88, h));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+}
+
+export function buildAerialOverviewScene(
+  record: PropertyDigitalTwinRecord,
+  renderer: THREE.WebGLRenderer,
+  initialWidth: number,
+  initialHeight: number
+): AerialSceneController {
+  const scene = new THREE.Scene();
+  const hazeColor = new THREE.Color('#cfd8d6');
+  scene.fog = new THREE.FogExp2(hazeColor.getHex(), 0.00082);
+
+  const camera = new THREE.PerspectiveCamera(
+    42,
+    Math.max(1, initialWidth) / Math.max(1, initialHeight),
+    1.5,
+    4500
+  );
+
+  const isMobileInit = initialWidth < 768;
+  const initPos = isMobileInit
+    ? record.aerialCameraPreset.mobilePos
+    : record.aerialCameraPreset.pos;
+  const initTarget = isMobileInit
+    ? record.aerialCameraPreset.mobileTarget
+    : record.aerialCameraPreset.target;
+
+  camera.position.set(initPos[0], initPos[1], initPos[2]);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(initTarget[0], initTarget[1], initTarget[2]);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.065;
+  controls.maxPolarAngle = Math.PI / 2 - 0.09; // Never dip below terrain
+  controls.minPolarAngle = 0.18;
+  controls.minDistance = 68;
+  controls.maxDistance = 540;
+  controls.screenSpacePanning = false;
+  controls.panSpeed = 0.65;
+  controls.rotateSpeed = 0.72;
+  controls.zoomSpeed = 0.85;
+  controls.update();
+
+  // Sky dome + atmospheric lighting
+  const skyGeo = new THREE.SphereGeometry(2400, 32, 20);
+  const skyMat = createSkyDomeShader();
+  const skyMesh = new THREE.Mesh(skyGeo, skyMat);
+  scene.add(skyMesh);
+
+  const hemiLight = new THREE.HemisphereLight(0xf7f2e8, 0x3b4938, 0.96);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.05);
+  sunLight.position.set(220, 260, 140);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.near = 20;
+  sunLight.shadow.camera.far = 900;
+  const shadowExtent = 260;
+  sunLight.shadow.camera.left = -shadowExtent;
+  sunLight.shadow.camera.right = shadowExtent;
+  sunLight.shadow.camera.top = shadowExtent;
+  sunLight.shadow.camera.bottom = -shadowExtent;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
+
+  const fillLight = new THREE.DirectionalLight(0xaec3d8, 0.45);
+  fillLight.position.set(-200, 130, -160);
+  scene.add(fillLight);
+
+  // Soft undulating matte meadow apron fading naturally into horizon fog
+  const apronTex = createHorizonGroundTexture();
+  const apronGeo = new THREE.PlaneGeometry(3400, 3400, 1, 1);
+  const apronMat = new THREE.MeshStandardMaterial({
+    map: apronTex,
+    roughness: 0.96,
+    metalness: 0.0,
+  });
+  const apronMesh = new THREE.Mesh(apronGeo, apronMat);
+  apronMesh.rotation.x = -Math.PI / 2;
+  apronMesh.position.y = -0.25;
+  apronMesh.receiveShadow = true;
+  scene.add(apronMesh);
+
+  // Core metric architectural site model (rotated to true bearing)
+  const siteBundle = buildMetricSiteScene(record, { enableShadows: true });
+  scene.add(siteBundle.siteRoot);
+
+  // Verified local sector road extension fading gracefully along rotated road axis (not a cut-off block!)
+  const extraDisposables: { dispose: () => void }[] = [skyGeo, skyMat, apronTex, apronGeo, apronMat];
+
+  if (record.slug === 'ats-pious-orchards-sector-150-noida') {
+    const roadGroup = new THREE.Group();
+    roadGroup.rotation.y = (-record.bearingDeg * Math.PI) / 180;
+
+    // Subtle matte asphalt avenue fading at edges into green landscape
+    const roadMat = new THREE.MeshStandardMaterial({
+      color: 0x3b3f44,
+      roughness: 0.92,
+      metalness: 0.02,
+      transparent: true,
+      opacity: 0.88,
+    });
+    const roadGeo = new THREE.PlaneGeometry(24, 1400);
+    const roadMesh = new THREE.Mesh(roadGeo, roadMat);
+    roadMesh.rotation.x = -Math.PI / 2;
+    roadMesh.position.set(70, -0.08, 0);
+    roadMesh.receiveShadow = true;
+    roadGroup.add(roadMesh);
+
+    const medianGeo = new THREE.PlaneGeometry(2.2, 1300);
+    const medianMat = new THREE.MeshStandardMaterial({ color: 0x4c6844, roughness: 0.9 });
+    const medianMesh = new THREE.Mesh(medianGeo, medianMat);
+    medianMesh.rotation.x = -Math.PI / 2;
+    medianMesh.position.set(70, -0.04, 0);
+    roadGroup.add(medianMesh);
+
+    scene.add(roadGroup);
+    extraDisposables.push(roadMat, roadGeo, medianGeo, medianMat);
+  }
+
+  // Smooth camera transition target when focusing or resetting
+  const desiredCamPos = new THREE.Vector3().copy(camera.position);
+  const desiredTarget = new THREE.Vector3().copy(controls.target);
+  let transitionActive = false;
+
+  const setTimeOfDay = (t: number) => {
+    siteBundle.setTimeOfDay(t);
+
+    // Day (0.0 - 0.45) -> Dusk (0.45 - 0.72) -> Night (0.72 - 1.0)
+    const isNight = t > 0.72;
+    const isDusk = t > 0.46 && t <= 0.72;
+    const sunElev = Math.max(0.16, Math.sin((1 - t * 0.92) * Math.PI * 0.55));
+    const azimuth = -0.5 + t * 2.2;
+    sunLight.position.set(
+      Math.cos(azimuth) * 280,
+      90 + sunElev * 240,
+      Math.sin(azimuth) * 240
+    );
+
+    if (isNight) {
+      skyMat.uniforms.uTopColor.value.set('#08101c');
+      skyMat.uniforms.uMidColor.value.set('#111f2d');
+      skyMat.uniforms.uBottomColor.value.set('#1b2a34');
+      hazeColor.set('#16232b');
+      sunLight.color.set('#9ec2f0');
+      sunLight.intensity = 0.55;
+      hemiLight.color.set('#385370');
+      hemiLight.groundColor.set('#131917');
+      hemiLight.intensity = 0.58;
+      apronMat.color.set('#586358');
+    } else if (isDusk) {
+      const p = (t - 0.46) / 0.26;
+      skyMat.uniforms.uTopColor.value.lerpColors(
+        new THREE.Color('#3b5f85'),
+        new THREE.Color('#1d2742'),
+        p
+      );
+      skyMat.uniforms.uMidColor.value.lerpColors(
+        new THREE.Color('#d29a7c'),
+        new THREE.Color('#9e5e57'),
+        p
+      );
+      skyMat.uniforms.uBottomColor.value.lerpColors(
+        new THREE.Color('#e8be92'),
+        new THREE.Color('#c47d5a'),
+        p
+      );
+      hazeColor.lerpColors(new THREE.Color('#d6b497'), new THREE.Color('#74595c'), p);
+      sunLight.color.set('#f5ac6e');
+      sunLight.intensity = 1.65;
+      hemiLight.color.set('#ebd0b4');
+      hemiLight.groundColor.set('#2c3029');
+      hemiLight.intensity = 0.78;
+      apronMat.color.set('#8f9387');
+    } else {
+      skyMat.uniforms.uTopColor.value.set('#5d87b2');
+      skyMat.uniforms.uMidColor.value.set('#c4d4de');
+      skyMat.uniforms.uBottomColor.value.set('#ece7dc');
+      hazeColor.set('#d5ddd9');
+      sunLight.color.set('#fff1d6');
+      sunLight.intensity = 2.08;
+      hemiLight.color.set('#f7f2e8');
+      hemiLight.groundColor.set('#3c4a39');
+      hemiLight.intensity = 0.96;
+      apronMat.color.set('#ffffff');
+    }
+
+    if (scene.fog instanceof THREE.FogExp2) {
+      scene.fog.color.copy(hazeColor);
+      scene.fog.density = isNight ? 0.00095 : 0.00078;
+    }
+  };
+
+  setTimeOfDay(0.28);
+
+  const focusStructure = (structureId: string | null, reducedMotion = false) => {
+    if (!structureId) {
+      resetCamera(window.innerWidth < 768, reducedMotion);
+      return;
+    }
+    const spec = record.structures.find((s) => s.id === structureId);
+    if (!spec) return;
+
+    // Transform localPosM into rotated world space matching siteRoot.rotation.y
+    const localVec = new THREE.Vector3(
+      spec.localPosM[0],
+      spec.kind === 'plot' ? 3 : Math.min(spec.floors * spec.floorHeightM * 0.48, 52),
+      spec.localPosM[1]
+    );
+    localVec.applyAxisAngle(new THREE.Vector3(0, 1, 0), siteBundle.siteRoot.rotation.y);
+
+    const offsetDist = spec.kind === 'plot' ? 75 : spec.kind === 'clubhouse' ? 90 : 128;
+    const camOffset = new THREE.Vector3(-offsetDist * 0.78, spec.kind === 'plot' ? 46 : 58, offsetDist * 0.65);
+    camOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), siteBundle.siteRoot.rotation.y);
+
+    desiredTarget.copy(localVec);
+    desiredCamPos.copy(localVec).add(camOffset);
+    desiredCamPos.y = Math.max(18, desiredCamPos.y);
+
+    if (reducedMotion) {
+      camera.position.copy(desiredCamPos);
+      controls.target.copy(desiredTarget);
+      controls.update();
+      transitionActive = false;
+    } else {
+      transitionActive = true;
+    }
+  };
+
+  const resetCamera = (isMobile: boolean, reducedMotion = false) => {
+    const p = isMobile ? record.aerialCameraPreset.mobilePos : record.aerialCameraPreset.pos;
+    const t = isMobile ? record.aerialCameraPreset.mobileTarget : record.aerialCameraPreset.target;
+    desiredCamPos.set(p[0], p[1], p[2]);
+    desiredTarget.set(t[0], t[1], t[2]);
+
+    if (reducedMotion) {
+      camera.position.copy(desiredCamPos);
+      controls.target.copy(desiredTarget);
+      controls.update();
+      transitionActive = false;
+    } else {
+      transitionActive = true;
+    }
+  };
+
+  // Stop automated transition if user grabs orbit/pan/zoom directly
+  const handleStartInteract = () => {
+    transitionActive = false;
+  };
+  controls.addEventListener('start', handleStartInteract);
+
+  const raycaster = new THREE.Raycaster();
+  const pickAtNdc = (
+    ndcX: number,
+    ndcY: number
+  ): { structureId: string; floorNumber?: number } | null => {
+    raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+    const hits = raycaster.intersectObjects(siteBundle.interactiveMeshes, false);
+    if (hits.length === 0) return null;
+    const ud = hits[0].object.userData as {
+      structureId?: string;
+      floorNumber?: number;
+    };
+    if (!ud.structureId) return null;
+    return { structureId: ud.structureId, floorNumber: ud.floorNumber };
+  };
+
+  const projectLocalPoint = (
+    pt: [number, number, number],
+    width: number,
+    height: number
+  ): { x: number; y: number; visible: boolean } => {
+    const v = new THREE.Vector3(pt[0], pt[1], pt[2]);
+    v.applyAxisAngle(new THREE.Vector3(0, 1, 0), siteBundle.siteRoot.rotation.y);
+    v.project(camera);
+    const visible = v.z > -1 && v.z < 1 && Math.abs(v.x) <= 0.96 && Math.abs(v.y) <= 0.94;
+    return {
+      x: (v.x * 0.5 + 0.5) * width,
+      y: (-v.y * 0.5 + 0.5) * height,
+      visible,
+    };
+  };
+
+  const getProjectedAnchors = (
+    width: number,
+    height: number
+  ): ProjectedAerialAnchor[] => {
+    const out: ProjectedAerialAnchor[] = [];
+    const heroProj = projectLocalPoint(record.heroAnchorLocalM, width, height);
+    out.push({
+      id: 'hero',
+      label: record.shortTitle,
+      subtitle: record.city,
+      ...heroProj,
+    });
+
+    // Prompt strict rule: project label + at most two priority points by default
+    for (const anchor of record.priorityAnchors.slice(0, 2)) {
+      const proj = projectLocalPoint(anchor.localPosM, width, height);
+      out.push({
+        id: anchor.id,
+        label: anchor.label,
+        subtitle: anchor.subtitle,
+        ...proj,
+      });
+    }
+    return out;
+  };
+
+  const update = (deltaSec: number) => {
+    if (transitionActive) {
+      const alpha = Math.min(1, deltaSec * 5.2);
+      camera.position.lerp(desiredCamPos, alpha);
+      controls.target.lerp(desiredTarget, alpha);
+      if (
+        camera.position.distanceTo(desiredCamPos) < 0.45 &&
+        controls.target.distanceTo(desiredTarget) < 0.45
+      ) {
+        transitionActive = false;
+      }
+    }
+
+    // Clamp camera height cleanly above ground at all zoom levels
+    if (camera.position.y < 10) camera.position.y = 10;
+    controls.update();
+  };
+
+  const dispose = () => {
+    controls.removeEventListener('start', handleStartInteract);
+    controls.dispose();
+    siteBundle.dispose();
+    extraDisposables.forEach((d) => d.dispose());
+  };
+
+  return {
+    scene,
+    camera,
+    controls,
+    siteBundle,
+    setTimeOfDay,
+    setConceptVillaVisible: siteBundle.setConceptVillaVisible,
+    highlightSelection: (structureId, floorNumber) =>
+      siteBundle.highlightSelection(structureId, floorNumber ?? -1),
+    focusStructure,
+    resetCamera,
+    pickAtNdc,
+    getProjectedAnchors,
+    update,
+    dispose,
+  };
+}

@@ -1,0 +1,4 @@
+theholr.in, www.theholr.in {
+    encode gzip zstd
+    reverse_proxy theholr-web:3000
+}

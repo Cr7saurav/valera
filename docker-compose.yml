@@ -1,0 +1,35 @@
+services:
+  theholr-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: theholr-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_SITE_URL=https://theholr.in
+      - VALERA_DB_PATH=/app/data/valera.db
+      - VALERA_SESSION_SECRET=${VALERA_SESSION_SECRET:-change-this-in-production-32chars}
+    volumes:
+      - ./data:/app/data
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    container_name: theholr-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - theholr-web
+
+volumes:
+  caddy_data:
+  caddy_config:

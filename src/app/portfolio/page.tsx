@@ -164,7 +164,7 @@ export default function PortfolioPage() {
             <Briefcase className="h-7 w-7" />
           </div>
           <h1 className="mt-5 text-2xl font-bold text-white sm:text-3xl">
-            Valera Investor Wealth App
+            Luxmi Raadha Client Wealth Terminal
           </h1>
           <p className="mt-2 text-sm text-zinc-400">
             Sign in to view your real estate portfolio allocations, annual rental
@@ -175,7 +175,7 @@ export default function PortfolioPage() {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("valera:open-auth"))}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-zinc-950 hover:bg-emerald-400"
+              className="valera-gold-pill inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold"
             >
               <LogIn className="h-4 w-4" />
               1-Click Demo / Quick Login

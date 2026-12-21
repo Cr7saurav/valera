@@ -19,6 +19,38 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function isValidLatLng(lat: unknown, lng: unknown): lat is number {
+  return typeof lat === "number" && typeof lng === "number" && Number.isFinite(lat) && Number.isFinite(lng);
+}
+
+function safeFlyTo(
+  map: LType.Map,
+  lat: number,
+  lng: number,
+  zoom: number,
+  options?: LType.ZoomPanOptions
+): void {
+  if (!isValidLatLng(lat, lng)) return;
+  const size = map.getSize();
+  if (!size || size.x <= 0 || size.y <= 0) {
+    map.invalidateSize(false);
+    const updated = map.getSize();
+    if (!updated || updated.x <= 0 || updated.y <= 0) {
+      map.setView([lat, lng], zoom, { animate: false });
+      return;
+    }
+  }
+  try {
+    map.flyTo([lat, lng], zoom, options);
+  } catch {
+    try {
+      map.setView([lat, lng], zoom, { animate: false });
+    } catch {
+      // Ignore if container is currently detached
+    }
+  }
+}
+
 interface PropertyMapProps {
   properties: Property[];
   selectedPropertyId?: number | null;
@@ -92,9 +124,10 @@ export function PropertyMap({
         delete el._leaflet_id;
       }
 
+      const first = properties[0];
       const initialCenter: [number, number] =
-        properties.length === 1
-          ? [properties[0].latitude, properties[0].longitude]
+        properties.length === 1 && first && isValidLatLng(first.latitude, first.longitude)
+          ? [first.latitude, first.longitude]
           : [29.05, 78.05];
 
       const map = L.map(containerRef.current, {
@@ -119,8 +152,19 @@ export function PropertyMap({
       setReady(true);
     })();
 
+    let cleanupObserver: (() => void) | undefined;
+    const obsContainer = containerRef.current;
+    const resizeObs = new ResizeObserver(() => {
+      mapRef.current?.invalidateSize(false);
+    });
+    if (obsContainer) {
+      resizeObs.observe(obsContainer);
+      cleanupObserver = () => resizeObs.disconnect();
+    }
+
     return () => {
       active = false;
+      cleanupObserver?.();
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
@@ -160,6 +204,7 @@ export function PropertyMap({
     markerByIdRef.current.clear();
 
     for (const prop of properties) {
+      if (!isValidLatLng(prop.latitude, prop.longitude)) continue;
       const meta = ASSET_CLASS_META[prop.assetClass];
       const isSelected = prop.id === selectedPropertyId;
       const shortName = escapeHtml(prop.title.split("—")[0].trim().slice(0, 18));
@@ -263,13 +308,14 @@ export function PropertyMap({
     const map = mapRef.current;
     if (!ready || !map || !selectedPropertyId) return;
     const prop = properties.find((p) => p.id === selectedPropertyId);
-    if (!prop) return;
+    if (!prop || !isValidLatLng(prop.latitude, prop.longitude)) return;
 
-    map.flyTo([prop.latitude, prop.longitude], singlePropertyMode ? 14 : 13, {
+    safeFlyTo(map, prop.latitude, prop.longitude, singlePropertyMode ? 14 : 13, {
       duration: 0.85,
     });
     const marker = markerByIdRef.current.get(prop.id);
-    if (marker && !singlePropertyMode) {
+    const size = map.getSize();
+    if (marker && !singlePropertyMode && size && size.x > 0 && size.y > 0) {
       marker.openPopup();
     }
   }, [selectedPropertyId, properties, ready, singlePropertyMode]);
@@ -278,7 +324,7 @@ export function PropertyMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !focusRegion) return;
-    map.flyTo([focusRegion.lat, focusRegion.lng], focusRegion.zoom, {
+    safeFlyTo(map, focusRegion.lat, focusRegion.lng, focusRegion.zoom, {
       duration: 0.85,
     });
   }, [focusRegion, ready]);
@@ -288,16 +334,27 @@ export function PropertyMap({
     const L = leafletRef.current;
     if (!map || !L) return;
 
-    if (properties.length === 0) {
-      map.flyTo([29.05, 78.05], 7);
+    const validProps = properties.filter((p) => isValidLatLng(p.latitude, p.longitude));
+    if (validProps.length === 0) {
+      safeFlyTo(map, 29.05, 78.05, 7);
       return;
     }
-    if (properties.length === 1) {
-      map.flyTo([properties[0].latitude, properties[0].longitude], 13);
+    if (validProps.length === 1) {
+      safeFlyTo(map, validProps[0].latitude, validProps[0].longitude, 13);
       return;
     }
-    const bounds = L.latLngBounds(properties.map((p) => [p.latitude, p.longitude]));
-    map.flyToBounds(bounds, { padding: [45, 45], duration: 0.8 });
+    const bounds = L.latLngBounds(validProps.map((p) => [p.latitude, p.longitude]));
+    const size = map.getSize();
+    if (!size || size.x <= 0 || size.y <= 0) {
+      map.invalidateSize(false);
+    }
+    const updated = map.getSize();
+    if (!updated || updated.x <= 0 || updated.y <= 0) return;
+    try {
+      map.flyToBounds(bounds, { padding: [45, 45], duration: 0.8 });
+    } catch {
+      map.fitBounds(bounds, { padding: [45, 45] });
+    }
   }
 
   return (

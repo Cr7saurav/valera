@@ -1,0 +1,187 @@
+/**
+ * End-to-end HTTP & DB verification script against live local Next.js build at http://localhost:3000.
+ * Verifies all 8 Section 8 contract journeys and cleans up temporary test records cleanly.
+ */
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import path from "node:path";
+
+const BASE = "http://localhost:3000";
+const DB_PATH = path.join(process.cwd(), "data", "valera.db");
+
+async function request(p, init = {}) {
+  const res = await fetch(`${BASE}${p}`, init);
+  const text = await res.text();
+  let json = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = null;
+  }
+  return { status: res.status, headers: res.headers, text, json };
+}
+
+async function run() {
+  console.log("Running 8-journey HTTP + SQLite integration contract tests...");
+
+  // 1. Munger origin + empty destination + double-submit deduplication
+  const mungerHtml = await request("/destinations/munger");
+  assert.equal(mungerHtml.status, 200);
+  assert.ok(mungerHtml.text.includes("Munger, Bihar"), "Munger page must display Munger origin");
+  assert.ok(mungerHtml.text.includes("0 verified land parcels"), "Munger must show honest 0 parcels notice");
+
+  const testEmail = `verify-${Date.now()}@example.com`;
+  const leadPayload = {
+    name: "Ananya",
+    email: testEmail,
+    destinationSlug: "munger",
+    intentType: "destination_interest",
+    sourcePage: "e2e-test",
+    marketingConsent: false,
+  };
+  const post1 = await request("/api/inquiries", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(leadPayload),
+  });
+  assert.equal(post1.status, 201, `Expected 201 for first lead, got ${post1.status}`);
+  assert.equal(post1.json.deduplicated, false);
+
+  const post2 = await request("/api/inquiries", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(leadPayload),
+  });
+  assert.equal(post2.status, 200, "Double-submit must deduplicate cleanly with HTTP 200");
+  assert.equal(post2.json.deduplicated, true);
+
+  // 2. Gaya Ji vs Bodh Gaya separation
+  const gayaHtml = await request("/destinations/gaya-ji");
+  const bodhHtml = await request("/destinations/bodh-gaya");
+  assert.equal(gayaHtml.status, 200);
+  assert.equal(bodhHtml.status, 200);
+  assert.ok(gayaHtml.text.includes("Gaya Ji and Bodh Gaya are kept strictly separate"));
+
+  // 3. Sector 150 Commercial route & honest missing subtype
+  const sec150Html = await request("/commercial/noida-sector-150");
+  assert.equal(sec150Html.status, 200);
+  assert.ok(sec150Html.text.includes("0 verified commercial units inside Sector 150 boundary"));
+  assert.ok(sec150Html.text.includes("Adjacent Noida Expressway Holdings"));
+
+  // 4. Farm Land category route
+  const farmHtml = await request("/land?assetClass=Agriculture%20Land");
+  assert.equal(farmHtml.status, 200);
+  assert.ok(farmHtml.text.includes("Farm Land"));
+
+  // 5. ROI Scenario save -> reload -> price-change diff check
+  const saveRoi = await request("/api/roi-scenarios", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      propertySlug: "maxpine-skyline-aero-homes-jattari-jewar",
+      snapshotAskingPriceInr: 4_100_000, // deliberately older snapshot vs 4,500,000 live DB
+      inputs: {
+        purchasePriceInr: 5_000_000,
+        entryCostsInr: 400_000,
+        holdingCostsAnnualInr: 0,
+        holdingCostsAtExitInr: 100_000,
+        fixedSellingCostsInr: 100_000,
+        sellingFeePct: 0,
+        holdingYears: 2,
+        targetExitPriceInr: 6_000_000,
+        assumptionDate: "2026-12-19",
+        assetCategory: "Land",
+      },
+    }),
+  });
+  assert.equal(saveRoi.status, 201);
+  const token = saveRoi.json.shareToken;
+  const loadedRoi = await request(`/api/roi-scenarios?token=${encodeURIComponent(token)}`);
+  assert.equal(loadedRoi.status, 200);
+  assert.equal(loadedRoi.json.scenario.priceChangedSinceSave, true, "Saved scenario must detect price diff");
+  assert.equal(loadedRoi.json.scenario.result.breakEvenGrossSalePriceInr, 5_600_000);
+
+  // 8. Unauthorized role isolation on Admin endpoints (401 without cookie, 403 for investor)
+  const unauthAdmin = await request("/api/admin/destinations");
+  assert.equal(unauthAdmin.status, 401, "Unauthenticated request to admin must be 401");
+
+  const investorLogin = await request("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "investor@valera.in", password: "Valera@2026" }),
+  });
+  assert.equal(investorLogin.status, 200);
+  const investorCookie = investorLogin.headers.get("set-cookie")?.split(";")[0] || "";
+  const forbiddenAdmin = await request("/api/admin/destinations", {
+    headers: { Cookie: investorCookie },
+  });
+  assert.equal(forbiddenAdmin.status, 403, "Investor must receive 403 on admin endpoints");
+
+  // Sign in as Admin to test 6 (Withdrawn suppression) & 7 (Dynamic CMS destination without code change)
+  const adminLogin = await request("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "admin@valera.in", password: "ValeraAdmin@2026" }),
+  });
+  assert.equal(adminLogin.status, 200);
+  const adminCookie = adminLogin.headers.get("set-cookie")?.split(";")[0] || "";
+
+  // 6. Mark offer withdrawn -> excluded from public API + 410 / unavailable on direct page
+  const targetSlug = "prateek-canary-sector-150-noida";
+  const withdrawRes = await request("/api/admin/properties", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Cookie: adminCookie },
+    body: JSON.stringify({ slug: targetSlug, publishStatus: "withdrawn" }),
+  });
+  assert.equal(withdrawRes.status, 200);
+
+  const publicApi = await request("/api/properties");
+  assert.equal(
+    publicApi.json.properties.some((p) => p.slug === targetSlug),
+    false,
+    "Withdrawn property must not appear in public /api/properties"
+  );
+  const directApi = await request(`/api/properties/${targetSlug}`);
+  assert.equal(directApi.status, 410, "Withdrawn property direct API must return 410 unavailable");
+  const directPage = await request(`/property/${targetSlug}`);
+  assert.ok(directPage.text.includes("currently unavailable"), "Direct URL must show unavailable notice");
+
+  // Restore withdrawn parcel back to published!
+  const restoreRes = await request("/api/admin/properties", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Cookie: adminCookie },
+    body: JSON.stringify({ slug: targetSlug, publishStatus: "published" }),
+  });
+  assert.equal(restoreRes.status, 200);
+
+  // 7. CMS add new destination dynamically without code changes
+  const testDestSlug = "ayodhya-cms-verify";
+  const createDest = await request("/api/admin/destinations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: adminCookie },
+    body: JSON.stringify({
+      slug: testDestSlug,
+      name: "Ayodhya Test",
+      state: "Uttar Pradesh",
+      collections: ["spiritual-wealth"],
+      headline: "Ayodhya CMS test destination",
+    }),
+  });
+  assert.equal(createDest.status, 201);
+  const destPage = await request(`/destinations/${testDestSlug}`);
+  assert.equal(destPage.status, 200, "New CMS destination must immediately resolve dynamically");
+
+  // Clean up test rows directly in SQLite so DB remains pristine
+  const db = new DatabaseSync(DB_PATH);
+  db.prepare("DELETE FROM inquiries WHERE email = ?").run(testEmail);
+  db.prepare("DELETE FROM roi_scenarios WHERE share_token = ?").run(token);
+  db.prepare("DELETE FROM destinations WHERE slug = ?").run(testDestSlug);
+  db.close();
+
+  console.log("ALL 8 E2E CONTRACT JOURNEYS PASSED cleanly!");
+}
+
+run().catch((err) => {
+  console.error("E2E contract test failed:", err);
+  process.exit(1);
+});

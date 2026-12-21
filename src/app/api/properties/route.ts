@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { LOCATION_HUBS, resolveDeveloperSlug } from "@/lib/builders";
 import { getDb, mapPropertyRow } from "@/lib/db";
 import { ASSET_CLASSES, type AssetClass } from "@/lib/types";
 
@@ -6,9 +8,14 @@ export async function GET(req: NextRequest) {
   try {
     const db = getDb();
     const { searchParams } = new URL(req.url);
+    const includeUnpublished = searchParams.get("includeUnpublished") === "1";
+    const user = includeUnpublished ? await getCurrentUser() : null;
+    const isAdminPreview = includeUnpublished && user?.role === "admin";
 
     const assetClass = searchParams.get("assetClass");
     const city = searchParams.get("city");
+    const developer = searchParams.get("developer");
+    const locationHub = searchParams.get("locationHub");
     const minRoi = Number(searchParams.get("minRoi") || 0);
     const maxMinInvestment = Number(searchParams.get("maxMinInvestment") || 0);
     const q = (searchParams.get("q") || "").trim().toLowerCase();
@@ -18,6 +25,10 @@ export async function GET(req: NextRequest) {
     const conditions: string[] = [];
     const params: unknown[] = [];
 
+    if (!isAdminPreview) {
+      conditions.push("publish_status = 'published'");
+    }
+
     if (assetClass && assetClass !== "All") {
       conditions.push("asset_class = ?");
       params.push(assetClass);
@@ -25,6 +36,17 @@ export async function GET(req: NextRequest) {
     if (city && city !== "All") {
       conditions.push("city = ?");
       params.push(city);
+    }
+    if (developer && developer !== "All") {
+      conditions.push("developer_slug = ?");
+      params.push(developer);
+    }
+    if (locationHub && locationHub !== "all") {
+      const hub = LOCATION_HUBS.find((h) => h.slug === locationHub);
+      if (hub && hub.cities.length > 0) {
+        conditions.push(`city IN (${hub.cities.map(() => "?").join(", ")})`);
+        params.push(...hub.cities);
+      }
     }
     if (Number.isFinite(minRoi) && minRoi > 0) {
       conditions.push("target_irr >= ?");
@@ -39,10 +61,10 @@ export async function GET(req: NextRequest) {
     }
     if (q) {
       conditions.push(
-        "(LOWER(title) LIKE ? OR LOWER(city) LIKE ? OR LOWER(state) LIKE ? OR LOWER(micro_market) LIKE ? OR LOWER(asset_class) LIKE ?)"
+        "(LOWER(title) LIKE ? OR LOWER(city) LIKE ? OR LOWER(state) LIKE ? OR LOWER(micro_market) LIKE ? OR LOWER(asset_class) LIKE ? OR LOWER(developer_name) LIKE ? OR LOWER(project_theme) LIKE ?)"
       );
       const pattern = `%${q}%`;
-      params.push(pattern, pattern, pattern, pattern, pattern);
+      params.push(pattern, pattern, pattern, pattern, pattern, pattern, pattern);
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -61,7 +83,11 @@ export async function GET(req: NextRequest) {
       .all(...params);
     const properties = rows.map(mapPropertyRow);
 
-    const allRows = db.prepare("SELECT * FROM properties").all().map(mapPropertyRow);
+    const allRows = (
+      isAdminPreview
+        ? db.prepare("SELECT * FROM properties").all()
+        : db.prepare("SELECT * FROM properties WHERE publish_status = 'published'").all()
+    ).map(mapPropertyRow);
     const cities = Array.from(new Set(allRows.map((p) => p.city))).sort();
     const totalAumInr = allRows.reduce((acc, p) => acc + p.totalValuationInr, 0);
     const avgIrr =
@@ -70,6 +96,23 @@ export async function GET(req: NextRequest) {
             (allRows.reduce((acc, p) => acc + p.targetIrr, 0) / allRows.length).toFixed(1)
           )
         : 0;
+
+    const categoryCounts: Record<string, number> = {};
+    for (const cls of ASSET_CLASSES) {
+      categoryCounts[cls] = allRows.filter((p) => p.assetClass === cls).length;
+    }
+
+    const developerCounts: Record<string, number> = {};
+    for (const p of allRows) {
+      developerCounts[p.developerSlug] = (developerCounts[p.developerSlug] || 0) + 1;
+    }
+
+    const locationCounts: Record<string, number> = { all: allRows.length };
+    for (const hub of LOCATION_HUBS) {
+      if (hub.slug !== "all") {
+        locationCounts[hub.slug] = allRows.filter((p) => hub.cities.includes(p.city)).length;
+      }
+    }
 
     return NextResponse.json({
       properties,
@@ -80,6 +123,9 @@ export async function GET(req: NextRequest) {
         avgTargetIrr: avgIrr,
         cities,
         assetClasses: ASSET_CLASSES,
+        categoryCounts,
+        developerCounts,
+        locationCounts,
       },
     });
   } catch (err) {
@@ -146,6 +192,11 @@ export async function POST(req: NextRequest) {
           "Geotagged site boundary & corridor growth telemetry",
         ];
 
+    const developerName = String(body.developerName || "Valera Curated Asset");
+    const developerSlug = String(body.developerSlug || resolveDeveloperSlug(developerName));
+    const projectStatus = String(body.projectStatus || titleStatus);
+    const projectTheme = String(body.projectTheme || `${assetClass} Growth Mandate`);
+
     const db = getDb();
     const res = db
       .prepare(
@@ -153,12 +204,13 @@ export async function POST(req: NextRequest) {
           slug, title, asset_class, city, state, micro_market,
           latitude, longitude, area_display, unit_label, entry_rate_inr,
           market_benchmark_inr, catalyst_tag, source_benchmark, nearby_projects_json,
-          developer_name, rera_or_approval_id, unit_configurations, all_in_charges_note,
+          developer_name, developer_slug, project_status, project_theme,
+          rera_or_approval_id, unit_configurations, all_in_charges_note,
           total_valuation_inr, min_investment_inr,
           target_irr, rental_yield_pct, appreciation_pct, holding_period_years,
           occupancy_pct, funded_pct, risk_tier, title_status, summary,
           highlights_json, image_url, is_featured
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         slug,
@@ -176,7 +228,10 @@ export async function POST(req: NextRequest) {
         String(body.catalystTag || "Corridor Expansion"),
         String(body.sourceBenchmark || "Valera Underwriting Desk"),
         JSON.stringify(Array.isArray(body.nearbyProjects) ? body.nearbyProjects : []),
-        String(body.developerName || "Valera Curated Asset"),
+        developerName,
+        developerSlug,
+        projectStatus,
+        projectTheme,
         String(body.reraOrApprovalId || titleStatus),
         String(body.unitConfigurations || areaDisplay || "Standard Allocation"),
         String(body.allInChargesNote || "Standard Stamp Duty & Registry applies"),
