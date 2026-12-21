@@ -50,19 +50,43 @@ function createHorizonGroundTexture(): THREE.CanvasTexture {
     size * 0.5,
     size * 0.49
   );
-  grad.addColorStop(0, '#44583c');
-  grad.addColorStop(0.28, '#3b4e35');
-  grad.addColorStop(0.65, '#334232');
-  grad.addColorStop(1, '#263029');
+  grad.addColorStop(0, '#496342');
+  grad.addColorStop(0.28, '#3f573a');
+  grad.addColorStop(0.65, '#344734');
+  grad.addColorStop(1, '#26342c');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
+
+  // Subtle surrounding masterplan lawns & woodland zones
+  for (let i = 0; i < 48; i++) {
+    const px = ((i * 89) % 420) + 46;
+    const py = ((i * 137) % 420) + 46;
+    const w = 18 + (i % 5) * 9;
+    const h = 14 + (i % 4) * 8;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(84, 126, 76, 0.22)' : 'rgba(26, 44, 30, 0.22)';
+    ctx.fillRect(px, py, w, h);
+  }
+
+  // Soft outer sector road network markings
+  ctx.strokeStyle = 'rgba(218, 210, 195, 0.14)';
+  ctx.lineWidth = 2.2;
+  [120, 256, 392].forEach((pos) => {
+    ctx.beginPath();
+    ctx.moveTo(pos, 0);
+    ctx.lineTo(pos, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, pos);
+    ctx.lineTo(size, pos);
+    ctx.stroke();
+  });
 
   // Subtle organic soil & meadow grain without harsh grid tiles
   for (let i = 0; i < 4200; i++) {
     const x = Math.random() * size;
     const y = Math.random() * size;
     const r = 0.6 + Math.random() * 2.2;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(12,18,12,0.045)';
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(12,18,12,0.045)';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
@@ -374,6 +398,60 @@ export function buildAerialOverviewScene(
   }
   scene.add(surroundingGroup);
 
+  // Rich Surrounding Environment: External Greenbelt Trees & Lit Arterial Streetlamps (Day + Night!)
+  const horizonEnvGroup = new THREE.Group();
+  const extTrunkGeo = new THREE.CylinderGeometry(0.32, 0.48, 3.8, 7);
+  const extTrunkMat = new THREE.MeshStandardMaterial({ color: 0x4f3a2a, roughness: 0.92 });
+  const extCanopyGeo = new THREE.IcosahedronGeometry(3.2, 1);
+  const extCanopyMat1 = new THREE.MeshStandardMaterial({ color: 0x2f5f35, roughness: 0.85 });
+  const extCanopyMat2 = new THREE.MeshStandardMaterial({ color: 0x3b6e3f, roughness: 0.85 });
+  const extLampPoleGeo = new THREE.CylinderGeometry(0.14, 0.2, 7.5, 6);
+  const extLampHeadGeo = new THREE.SphereGeometry(0.45, 8, 8);
+  const extLampHeadMat = new THREE.MeshStandardMaterial({
+    color: 0xffe8b5,
+    emissive: 0xffc363,
+    emissiveIntensity: 0.25,
+    roughness: 0.25,
+  });
+
+  // Scatter 42 surrounding parkland & roadside trees at 140m..380m outside campus
+  for (let i = 0; i < 42; i += 1) {
+    const ang = (i / 42) * Math.PI * 2 + (i % 3) * 0.08;
+    const rad = 148 + ((i * 53) % 210);
+    const tx = Math.cos(ang) * rad;
+    const tz = Math.sin(ang) * rad;
+    const trunk = new THREE.Mesh(extTrunkGeo, extTrunkMat);
+    trunk.position.set(tx, 1.8, tz);
+    const leaf = new THREE.Mesh(extCanopyGeo, i % 2 === 0 ? extCanopyMat1 : extCanopyMat2);
+    const sc = 0.85 + (i % 4) * 0.22;
+    leaf.scale.set(sc, sc * 1.1, sc);
+    leaf.position.set(tx, 4.8 * sc, tz);
+    horizonEnvGroup.add(trunk, leaf);
+  }
+
+  // Illuminating arterial roadside streetlights running past outer boundary
+  for (let s = -280; s <= 280; s += 56) {
+    [136, -136].forEach((offsetZ) => {
+      const pole = new THREE.Mesh(extLampPoleGeo, expAsphaltMat);
+      pole.position.set(s, 3.6, offsetZ);
+      const bulb = new THREE.Mesh(extLampHeadGeo, extLampHeadMat);
+      bulb.position.set(s, 7.5, offsetZ);
+      horizonEnvGroup.add(pole, bulb);
+    });
+  }
+
+  scene.add(horizonEnvGroup);
+  extraDisposables.push(
+    extTrunkGeo,
+    extTrunkMat,
+    extCanopyGeo,
+    extCanopyMat1,
+    extCanopyMat2,
+    extLampPoleGeo,
+    extLampHeadGeo,
+    extLampHeadMat
+  );
+
   // Smooth camera transition target when focusing or resetting
   const desiredCamPos = new THREE.Vector3().copy(camera.position);
   const desiredTarget = new THREE.Vector3().copy(controls.target);
@@ -383,6 +461,7 @@ export function buildAerialOverviewScene(
     siteBundle.setTimeOfDay(t);
     const glow = THREE.MathUtils.clamp((t - 0.25) / 0.75, 0, 1);
     societyMat.emissiveIntensity = 0.02 + glow * 1.1;
+    extLampHeadMat.emissiveIntensity = 0.25 + glow * 3.2;
 
     // Day (0.0 - 0.45) -> Dusk (0.45 - 0.72) -> Night (0.72 - 1.0)
     const isNight = t > 0.72;
@@ -400,12 +479,12 @@ export function buildAerialOverviewScene(
       skyMat.uniforms.uMidColor.value.set('#111f2d');
       skyMat.uniforms.uBottomColor.value.set('#1b2a34');
       hazeColor.set('#16232b');
-      sunLight.color.set('#9ec2f0');
-      sunLight.intensity = 0.55;
-      hemiLight.color.set('#385370');
-      hemiLight.groundColor.set('#131917');
-      hemiLight.intensity = 0.58;
-      apronMat.color.set('#586358');
+      sunLight.color.set('#b8d4ff');
+      sunLight.intensity = 0.72;
+      hemiLight.color.set('#4c6b8c');
+      hemiLight.groundColor.set('#1f2c24');
+      hemiLight.intensity = 0.74;
+      apronMat.color.set('#647669');
     } else if (isDusk) {
       const p = (t - 0.46) / 0.26;
       skyMat.uniforms.uTopColor.value.lerpColors(

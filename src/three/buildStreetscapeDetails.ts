@@ -7,6 +7,25 @@ export interface StreetscapeBundle {
   dispose: () => void;
 }
 
+function makeLightHaloTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(255, 224, 150, 0.92)');
+    grad.addColorStop(0.35, 'rgba(255, 196, 98, 0.48)');
+    grad.addColorStop(0.7, 'rgba(242, 165, 62, 0.14)');
+    grad.addColorStop(1, 'rgba(242, 165, 62, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function makeAsphaltRoadTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 256;
@@ -157,12 +176,22 @@ export function buildStreetscapeDetails(
 
   const asphaltTex = makeAsphaltRoadTexture();
   const paverTex = makeSandstonePaverTexture();
+  const lightHaloTex = makeLightHaloTexture();
 
   const asphaltMat = new THREE.MeshStandardMaterial({
     map: asphaltTex,
     roughness: 0.88,
     metalness: 0.06,
   });
+  const lightHaloMat = new THREE.MeshBasicMaterial({
+    map: lightHaloTex,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const haloPlaneGeo = new THREE.PlaneGeometry(11.5, 11.5);
+  haloPlaneGeo.rotateX(-Math.PI / 2);
   const sidewalkMat = new THREE.MeshStandardMaterial({
     map: paverTex,
     roughness: 0.84,
@@ -313,14 +342,17 @@ export function buildStreetscapeDetails(
     guardBox.castShadow = enableShadows;
     const guardGlass = new THREE.Mesh(
       new THREE.BoxGeometry(1.9, 1.15, 2.4),
-      new THREE.MeshStandardMaterial({ color: '#334C5C', roughness: 0.2, metalness: 0.45 })
+      lobbyGlowMat
     );
     guardGlass.position.set(0, 2.0, 0);
+    const gateHalo = new THREE.Mesh(haloPlaneGeo, lightHaloMat);
+    gateHalo.scale.set(1.6, 1, 1.4);
+    gateHalo.position.set(0, 0.18, 0.6);
     const boomLeft = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.12, 0.12), redBarrierMat);
     boomLeft.position.set(-spanW * 0.25, 1.08, 0.8);
     const boomRight = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.12, 0.12), redBarrierMat);
     boomRight.position.set(spanW * 0.25, 1.08, 0.8);
-    gateGrp.add(median, guardBox, guardGlass, boomLeft, boomRight);
+    gateGrp.add(median, guardBox, guardGlass, gateHalo, boomLeft, boomRight);
 
     // Paved Asphalt Apron extending outward & inward through gate
     const gateRoad = new THREE.Mesh(new THREE.BoxGeometry(spanW - 1.8, 0.12, 24), asphaltMat);
@@ -383,10 +415,43 @@ export function buildStreetscapeDetails(
       arm.position.set(lx + armDir, 5.4, lz);
       const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.28), lampHeadMat);
       bulb.position.set(lx + armDir * 1.45, 5.32, lz);
-      boulevardGroup.add(post, arm, bulb);
+      const poolHalo = new THREE.Mesh(haloPlaneGeo, lightHaloMat);
+      poolHalo.position.set(lx + armDir * 1.8, 0.19, lz);
+      boulevardGroup.add(post, arm, bulb, poolHalo);
     });
   }
   group.add(boulevardGroup);
+
+  // Peripheral Ring Road Streetlamps + Ground Warm Pools around entire property drive loop
+  if (maxX - minX > 30 && maxZ - minZ > 30) {
+    const pMinX = minX + 5;
+    const pMaxX = maxX - 5;
+    const pMinZ = minZ + 6;
+    const pMaxZ = maxZ - 6;
+    const addRingLamp = (rx: number, rz: number, inwardX: number, inwardZ: number) => {
+      if (isNearGate(rx, rz)) return;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.6, 7), metalPoleMat);
+      post.position.set(rx, 2.35, rz);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.14, 0.52), lampHeadMat);
+      head.position.set(rx + inwardX * 0.5, 4.65, rz + inwardZ * 0.5);
+      const halo = new THREE.Mesh(haloPlaneGeo, lightHaloMat);
+      halo.scale.set(0.88, 1, 0.88);
+      halo.position.set(rx + inwardX * 0.8, 0.2, rz + inwardZ * 0.8);
+      group.add(post, head, halo);
+    };
+    const stepsX = Math.max(3, Math.floor((pMaxX - pMinX) / 34));
+    for (let i = 0; i <= stepsX; i += 1) {
+      const px = pMinX + (i / stepsX) * (pMaxX - pMinX);
+      addRingLamp(px, pMinZ, 0, 1);
+      addRingLamp(px, pMaxZ, 0, -1);
+    }
+    const stepsZ = Math.max(2, Math.floor((pMaxZ - pMinZ) / 34));
+    for (let j = 1; j < stepsZ; j += 1) {
+      const pz = pMinZ + (j / stepsZ) * (pMaxZ - pMinZ);
+      addRingLamp(pMinX, pz, 1, 0);
+      addRingLamp(pMaxX, pz, -1, 0);
+    }
+  }
   const blvdGlow = new THREE.PointLight('#FFCE7A', 0, 68, 1.45);
   blvdGlow.position.set(primaryGateX * 0.35, 7.5, primaryGateZ * 0.35);
   group.add(blvdGlow);
@@ -446,10 +511,11 @@ export function buildStreetscapeDetails(
   const setTimeOfDay = (tRaw: number) => {
     const t = THREE.MathUtils.clamp(tRaw, 0, 1);
     const glow = THREE.MathUtils.clamp((t - 0.18) / 0.82, 0, 1);
-    lampHeadMat.emissiveIntensity = 0.25 + glow * 3.0;
-    lobbyGlowMat.emissiveIntensity = 0.15 + glow * 1.8;
+    lampHeadMat.emissiveIntensity = 0.28 + glow * 3.4;
+    lobbyGlowMat.emissiveIntensity = 0.18 + glow * 2.1;
+    lightHaloMat.opacity = glow > 0.05 ? 0.06 + glow * 0.86 : 0;
     gatePointLights.forEach((pt) => {
-      pt.intensity = glow * 4.2;
+      pt.intensity = glow * 4.8;
     });
   };
 
@@ -457,6 +523,8 @@ export function buildStreetscapeDetails(
     asphaltTex.dispose();
     paverTex.dispose();
     spineTex.dispose();
+    lightHaloTex.dispose();
+    haloPlaneGeo.dispose();
     group.traverse((obj) => {
       if ((obj as THREE.Mesh).geometry) (obj as THREE.Mesh).geometry.dispose();
       const mat = (obj as THREE.Mesh).material;

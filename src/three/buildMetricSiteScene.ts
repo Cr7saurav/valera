@@ -128,6 +128,7 @@ function addMetricTree(
   z: number,
   speciesIdx: number,
   scale = 1,
+  uplightMat?: THREE.MeshBasicMaterial,
 ): void {
   const grp = new THREE.Group();
   grp.position.set(x, 0, z);
@@ -139,6 +140,13 @@ function addMetricTree(
   soil.position.y = 0.08;
   soil.receiveShadow = true;
   grp.add(soil);
+
+  if (uplightMat) {
+    const uplight = new THREE.Mesh(new THREE.RingGeometry(0.45 * scale, 1.55 * scale, 14), uplightMat);
+    uplight.rotation.x = -Math.PI / 2;
+    uplight.position.y = 0.2;
+    grp.add(uplight);
+  }
 
   if (speciesIdx % 3 === 0) {
     // Multi-canopy orchard shade tree (mango / kadamba)
@@ -398,7 +406,27 @@ export function buildMetricSiteScene(
     }
   });
 
-  // Scatter multi-species orchard canopy trees inside courtyard & perimeter buffers
+  // Shared night accent materials for luxury cornice cove wash & tree uplights
+  const crownGlowMat = new THREE.MeshStandardMaterial({
+    color: '#D6B47C',
+    emissive: '#FFCA72',
+    emissiveIntensity: 0.08,
+    roughness: 0.35,
+  });
+  const treeUplightMat = new THREE.MeshBasicMaterial({
+    color: '#FFD27A',
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+
+  // Scatter multi-species orchard, boulevard palm & perimeter grove trees across every project
+  const bXs = record.boundaryLocalM.map((p) => p[0]);
+  const bZs = record.boundaryLocalM.map((p) => p[1]);
+  const siteHalfW = bXs.length ? Math.max(...bXs.map(Math.abs)) : 80;
+  const siteHalfD = bZs.length ? Math.max(...bZs.map(Math.abs)) : 76;
+
   if (record.slug === 'ats-pious-orchards-sector-150-noida') {
     const treeCoords: [number, number, number][] = [
       [-12, -52, 1.15],
@@ -416,11 +444,35 @@ export function buildMetricSiteScene(
       [50, -32, 1.15],
       [50, 56, 1.1],
     ];
-    treeCoords.forEach(([tx, tz, sc], i) => addMetricTree(siteRoot, tx, tz, i, sc));
+    treeCoords.forEach(([tx, tz, sc], i) => addMetricTree(siteRoot, tx, tz, i, sc, treeUplightMat));
   } else {
-    for (let i = 0; i < 8; i++) {
-      const ang = (i / 8) * Math.PI * 2;
-      addMetricTree(siteRoot, Math.cos(ang) * 28, Math.sin(ang) * 24, i, 1.05);
+    // 1. Royal Palms flanking primary entry boulevard
+    const pGate = record.accessGatesLocalM[0] ?? [0, siteHalfD];
+    for (let k = 1; k <= 3; k += 1) {
+      const f = 1 - k * 0.22;
+      addMetricTree(siteRoot, pGate[0] * f - 8.5, pGate[1] * f, 2, 1.15, treeUplightMat);
+      addMetricTree(siteRoot, pGate[0] * f + 8.5, pGate[1] * f, 2, 1.15, treeUplightMat);
+    }
+    // 2. Perimeter Ashoka & Shade Tree Grove inside compound wall
+    const perimCount = 16;
+    for (let i = 0; i < perimCount; i += 1) {
+      const ang = (i / perimCount) * Math.PI * 2 + 0.19;
+      const px = Math.cos(ang) * (siteHalfW - 4.2);
+      const pz = Math.sin(ang) * (siteHalfD - 4.2);
+      if (Math.hypot(px - pGate[0], pz - pGate[1]) < 15) continue;
+      addMetricTree(siteRoot, px, pz, i % 3, 1.05 + (i % 2) * 0.18, treeUplightMat);
+    }
+    // 3. Central Courtyard Palm & Canopy Ring (avoid structure centers)
+    for (let i = 0; i < 10; i += 1) {
+      const ang = (i / 10) * Math.PI * 2;
+      const cx = Math.cos(ang) * Math.min(34, siteHalfW * 0.34);
+      const cz = Math.sin(ang) * Math.min(30, siteHalfD * 0.34);
+      const hitsStructure = record.structures.some(
+        (st) => Math.hypot(cx - st.localPosM[0], cz - st.localPosM[1]) < Math.max(st.widthM, st.depthM) * 0.65
+      );
+      if (!hitsStructure) {
+        addMetricTree(siteRoot, cx, cz, (i + 1) % 3, 1.05, treeUplightMat);
+      }
     }
   }
 
@@ -688,7 +740,12 @@ export function buildMetricSiteScene(
       );
       cornice.position.y = crownY + 0.7;
       cornice.castShadow = enableShadows;
-      grp.add(cornice);
+      const crownCove = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 2.35, 0.35, d + 2.35),
+        crownGlowMat,
+      );
+      crownCove.position.y = crownY + 0.12;
+      grp.add(cornice, crownCove);
 
       if (spec.archStyle === 'pious-spanish') {
         [-w * 0.28, 0, w * 0.28].forEach((ax) => {
@@ -770,7 +827,9 @@ export function buildMetricSiteScene(
     const glow = THREE.MathUtils.clamp((t - 0.18) / 0.82, 0, 1);
     currentGlow = glow;
     glassRecessMat.emissiveIntensity = 0.05 + glow * 1.45;
-    poolWaterMat.emissiveIntensity = 0.1 + glow * 0.65;
+    poolWaterMat.emissiveIntensity = 0.12 + glow * 0.95;
+    crownGlowMat.emissiveIntensity = 0.08 + glow * 1.65;
+    treeUplightMat.opacity = glow > 0.1 ? glow * 0.58 : 0;
     lawnMat.color.copy(new THREE.Color('#3C6639')).lerp(new THREE.Color('#1B301C'), glow);
     entries.forEach((e) => {
       if (!e.windowGlowMat) return;
