@@ -110,11 +110,11 @@ export default async function DestinationPage({
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover"
                 />
-                {!canonical.heroImage && (
-                  <span className="absolute bottom-2 left-2 rounded-full bg-[#172820]/88 px-2.5 py-1 text-[10px] font-medium text-[#FCFAF6]">
-                    Conceptual Visual · Site Photos Pending
-                  </span>
-                )}
+                <span className="absolute bottom-2 left-2 rounded-full bg-[#172820]/88 px-2.5 py-1 text-[10px] font-medium text-[#FCFAF6]">
+                  {!canonical.heroImage
+                    ? "Real Regional Photo · Parcel Photos Pending"
+                    : "Real Location Context · Parcel Photos Pending"}
+                </span>
               </div>
               <figcaption className="bg-[#F7F3EA] px-4 py-2.5 text-[11px] text-[#4C5851]">
                 {visualCaption}
@@ -142,6 +142,62 @@ export default async function DestinationPage({
       </div>
 
       {/* History, Spiritual Meaning & Price Trends (when documented for region) */}
+      {isMunger && (
+        <section className="mt-8 rounded-2xl border border-[#947347]/35 bg-[#FCFAF6] p-6">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#745834]">
+                Munger District &amp; Heritage Photo Gallery
+              </p>
+              <h2 className="font-display mt-1 text-2xl font-semibold text-[#172820]">
+                Authentic views from Munger, Bihar
+              </h2>
+            </div>
+            <span className="text-[11px] text-[#4C5851]">
+              Sources: Munger District Portal (munger.nic.in) &amp; Wikimedia Commons · Parcel boundary photos separate
+            </span>
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            {[
+              {
+                src: "/images/destinations/munger-yoga-heritage.jpg",
+                title: "Bihar School of Yoga (Ganga Darshan)",
+                source: "Wikimedia Commons",
+              },
+              {
+                src: "/images/destinations/munger-kharagpur-jheel.jpg",
+                title: "Sita Kund Thermal Heritage Site, Munger",
+                source: "District Portal (munger.nic.in)",
+              },
+              {
+                src: "/images/destinations/munger-ganga-ghat.jpg",
+                title: "Ganga Bank & Ghat Landscape, Munger",
+                source: "Wikimedia Commons",
+              },
+            ].map((item) => (
+              <figure
+                key={item.src}
+                className="overflow-hidden rounded-xl border border-[#172820]/12 bg-[#F7F3EA]"
+              >
+                <div className="relative h-44 w-full bg-[#101C16]">
+                  <Image
+                    src={item.src}
+                    alt={`${item.title} — ${item.source}`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
+                <figcaption className="p-3 text-xs">
+                  <span className="block font-semibold text-[#172820]">{item.title}</span>
+                  <span className="text-[11px] text-[#745834]">{item.source}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
       {research && (
         <section className="mt-8 space-y-6">
           <div className="grid gap-6 lg:grid-cols-12">

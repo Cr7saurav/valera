@@ -3,8 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { EDITORIAL_COLLECTIONS, type CollectionSlug, type DestinationRecord } from "@/lib/placeTaxonomy";
+import { ArrowRight, MapPin } from "lucide-react";
+import {
+  DESTINATION_RESEARCH,
+  EDITORIAL_COLLECTIONS,
+  type CollectionSlug,
+  type DestinationRecord,
+} from "@/lib/placeTaxonomy";
 
 const MUNGER_CHAPTERS = [
   {
@@ -81,28 +86,44 @@ export function HomeCollectionChapter({
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-[#172820]/10 bg-[#F7F3EA] p-6 lg:col-span-6">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#745834]">
-                {activeChapter.label}
-              </p>
-              <h3 className="font-display mt-2 text-2xl font-semibold text-[#172820]">
-                {activeChapter.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#36453D]">{activeChapter.body}</p>
+          <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#172820]/12 bg-[#F7F3EA] lg:col-span-6">
+            <div className="relative h-44 w-full border-b border-[#172820]/10 bg-[#101C16]">
+              <Image
+                src="/images/destinations/munger-yoga-heritage.jpg"
+                alt="Bihar School of Yoga, Ganga Darshan Hilltop in Munger, Bihar"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#101C16]/85 via-[#101C16]/25 to-transparent" />
+              <span className="absolute bottom-2.5 left-3.5 rounded-full bg-[#101C16]/85 px-2.5 py-1 text-[10px] font-medium text-[#E2C188]">
+                Bihar School of Yoga, Munger · Wikimedia Commons Real Location Photo
+              </span>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#172820]/10 pt-4">
-              <span className="text-[11px] text-[#4C5851]">
-                Munger live land parcels: 0 verified open offers (interest registration active)
-              </span>
-              <Link
-                href="/destinations/munger"
-                className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#172820] underline underline-offset-4 hover:text-[#745834]"
-              >
-                Read Our Munger Story
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+            <div className="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#745834]">
+                  {activeChapter.label}
+                </p>
+                <h3 className="font-display mt-2 text-2xl font-semibold text-[#172820]">
+                  {activeChapter.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#36453D]">{activeChapter.body}</p>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#172820]/10 pt-4">
+                <span className="text-[11px] text-[#4C5851]">
+                  Munger live land parcels: 0 verified open offers (interest registration active)
+                </span>
+                <Link
+                  href="/destinations/munger"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#172820] underline underline-offset-4 hover:text-[#745834]"
+                >
+                  Read Our Munger Story
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -139,59 +160,89 @@ export function HomeCollectionChapter({
           <p className="mt-3 max-w-3xl text-xs text-[#4C5851]">{collectionInfo.editorialNote}</p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredPlaces.map((place) => (
-              <Link
-                key={place.slug}
-                href={`/destinations/${place.slug}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-[#172820]/14 bg-[#FCFAF6] transition hover:border-[#947347]"
-              >
-                <div className="relative h-44 w-full overflow-hidden bg-[#EFE8DA]">
-                  {place.heroImage ? (
-                    <Image
-                      src={place.heroImage}
-                      alt={place.heroCaption || `${place.name} context`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 25vw"
-                      className="object-cover transition duration-300 group-hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <div className="flex h-full flex-col justify-between p-4">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#745834]">
-                        {place.state}
-                      </span>
-                      <div>
-                        <p className="font-display text-2xl font-semibold text-[#172820]">
-                          {place.name}
-                        </p>
-                        <p className="mt-1 text-[11px] text-[#4C5851]">
-                          Site photography scheduled
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
+            {featuredPlaces.map((place) => {
+              const research = DESTINATION_RESEARCH[place.slug] || null;
+              const coverSrc = place.heroImage || research?.conceptualVisualUrl || null;
+              const coverAlt =
+                place.heroImage
+                  ? place.heroCaption || `${place.name} real location view`
+                  : research?.conceptualVisualCaption || `${place.name} location context`;
 
-                <div className="flex flex-1 flex-col justify-between p-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="font-display text-xl font-semibold text-[#172820]">
-                        {place.name}
-                      </h4>
-                      <span className="text-[11px] text-[#4C5851]">{place.state}</span>
+              return (
+                <Link
+                  key={place.slug}
+                  href={`/destinations/${place.slug}`}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] transition hover:border-[#947347]"
+                >
+                  <div className="relative h-48 w-full overflow-hidden bg-[#101C16]">
+                    {coverSrc ? (
+                      <>
+                        <Image
+                          src={coverSrc}
+                          alt={coverAlt}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 25vw"
+                          className="object-cover transition duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#101C16]/85 via-[#101C16]/15 to-transparent" />
+                        <span className="absolute left-3 top-3 rounded-full bg-[#101C16]/80 px-2.5 py-0.5 text-[10px] font-medium text-[#E2C188] backdrop-blur-sm">
+                          {place.isPrimaryOrigin ? "Origin · Munger" : place.state}
+                        </span>
+                        <span className="absolute bottom-2.5 left-3 right-3 truncate text-[10px] font-medium text-[#F7F3EA]/90">
+                          {place.heroImage
+                            ? "Real Location Photo · Parcel photos pending"
+                            : "Regional Photo · Parcel photos pending"}
+                        </span>
+                      </>
+                    ) : (
+                      <div className="flex h-full flex-col justify-between bg-[#EFE8DA] p-4">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#745834]">
+                          {place.state}
+                        </span>
+                        <div>
+                          <p className="font-display text-2xl font-semibold text-[#172820]">
+                            {place.name}
+                          </p>
+                          <p className="mt-1 text-[11px] text-[#4C5851]">
+                            Site photography scheduled
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="font-display text-xl font-semibold text-[#172820]">
+                          {place.name}
+                        </h4>
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[#4C5851]">
+                          <MapPin className="h-3 w-3 text-[#947347]" />
+                          {place.state}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4C5851]">
+                        {place.headline}
+                      </p>
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4C5851]">
-                      {place.headline}
+                    <p className="mt-3 text-[11px] font-semibold text-[#745834] group-hover:underline">
+                      Inspect destination brief &rarr;
                     </p>
                   </div>
-                  <p className="mt-3 text-[11px] font-semibold text-[#745834] group-hover:underline">
-                    Inspect destination brief &rarr;
-                  </p>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
 
-          <div className="mt-5 text-right">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/destinations"
+              className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[#745834] underline underline-offset-4 hover:text-[#172820]"
+            >
+              Explore all 14 destinations atlas
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
             <Link
               href={`/collections/${activeCollection}`}
               className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[#172820] underline underline-offset-4 hover:text-[#745834]"

@@ -1,8 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { listPublishedDestinations, listPublishedProperties } from "@/lib/db";
-import { EDITORIAL_COLLECTIONS, matchesDestination } from "@/lib/placeTaxonomy";
+import { DESTINATION_RESEARCH, EDITORIAL_COLLECTIONS, matchesDestination } from "@/lib/placeTaxonomy";
 
 export const dynamic = "force-dynamic";
 
@@ -54,28 +55,47 @@ export default async function CollectionPage({
         </p>
       </div>
 
-      <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {destinationsInCollection.map((dest) => {
           const liveCount = allProperties.filter((p) => matchesDestination(p, dest.slug)).length;
+          const research = DESTINATION_RESEARCH[dest.slug] || null;
+          const coverSrc =
+            dest.heroImage || research?.conceptualVisualUrl || "/images/luxmi-raadha-land-aerial.jpg";
           return (
             <article
               key={dest.slug}
-              className="flex flex-col justify-between rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] p-6"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] transition hover:border-[#947347]"
             >
               <div>
-                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#745834]">
-                  <span>{dest.state}</span>
-                  <span>
-                    {liveCount > 0 ? `${liveCount} live parcel(s)` : "Interest registration open"}
-                  </span>
+                <div className="relative h-48 w-full overflow-hidden bg-[#101C16]">
+                  <Image
+                    src={coverSrc}
+                    alt={`${dest.name}, ${dest.state} regional view`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#101C16]/85 via-[#101C16]/20 to-transparent" />
+                  <div className="absolute left-3 right-3 top-3 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider">
+                    <span className="rounded-full bg-[#101C16]/80 px-2.5 py-1 text-[#E2C188]">
+                      {dest.state}
+                    </span>
+                    <span className="rounded-full bg-[#101C16]/75 px-2.5 py-1 text-[#F7F3EA]">
+                      {liveCount > 0 ? `${liveCount} live parcel(s)` : "Interest active"}
+                    </span>
+                  </div>
                 </div>
-                <h2 className="font-display mt-2 text-2xl font-semibold text-[#172820]">
-                  {dest.name}
-                </h2>
-                <p className="mt-2 text-xs leading-relaxed text-[#36453D]">{dest.storyLead}</p>
+                <div className="p-6 pb-4">
+                  <h2 className="font-display text-2xl font-semibold text-[#172820]">
+                    {dest.name}
+                  </h2>
+                  <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#36453D]">
+                    {dest.storyLead}
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-[#172820]/10 pt-3.5">
+              <div className="flex items-center justify-between border-t border-[#172820]/10 px-6 py-4">
                 <Link
                   href={`/destinations/${dest.slug}`}
                   className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[#172820] underline underline-offset-4 hover:text-[#745834]"

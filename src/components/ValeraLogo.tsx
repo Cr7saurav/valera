@@ -16,7 +16,7 @@ export function BrandLogo({
   const brassId = `lrBrassGrad-${uid}`;
 
   return (
-    <div className="inline-flex items-center gap-2.5 sm:gap-3">
+    <div className="inline-flex min-w-0 max-w-full items-center gap-2 sm:gap-3">
       <svg
         width={size}
         height={size}
@@ -59,7 +59,7 @@ export function BrandLogo({
             The House of
           </span>
           <span
-            className={`font-display mt-0.5 block truncate text-sm font-semibold tracking-[0.1em] uppercase sm:text-base xl:text-lg ${
+            className={`font-display mt-0.5 block truncate text-[12.5px] font-semibold tracking-[0.06em] uppercase sm:text-base sm:tracking-[0.1em] xl:text-lg ${
               onDark ? "!text-[#FCFAF6]" : "text-[#172820] [[data-theme=dark]_&]:text-[#FCFAF6]"
             }`}
           >

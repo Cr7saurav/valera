@@ -11,8 +11,7 @@ import { BrandLogo } from "./ValeraLogo";
 
 const PRIMARY_LINKS = [
   { href: "/land", label: "Explore Land" },
-  { href: "/collections/spiritual-wealth", label: "Destinations" },
-  { href: "/commercial/noida-sector-150", label: "Sector 150 Commercial" },
+  { href: "/destinations", label: "Destinations" },
   { href: "/roi", label: "ROI Lab" },
   { href: "/contact", label: "Plan a Visit" },
 ] as const;
@@ -64,24 +63,21 @@ export function Navbar() {
             <BrandLogo size={36} subtitle="Land. Love. Legacy. • Munger Origin" />
           </Link>
 
-          {/* Desktop: Clean 5 primary destinations */}
+          {/* Desktop: Clean 4 primary buyer sections */}
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
             {PRIMARY_LINKS.map((item) => {
               const active =
-                item.href === "/collections/spiritual-wealth"
-                  ? pathname.startsWith("/collections") || pathname.startsWith("/destinations")
+                item.href === "/destinations"
+                  ? pathname.startsWith("/destinations") || pathname.startsWith("/collections")
                   : pathname.startsWith(item.href);
-              const isCommercial = item.href === "/commercial/noida-sector-150";
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[12px] font-medium tracking-wide transition ${
                     active
-                      ? "bg-[#172820] !text-[#FCFAF6]"
-                      : isCommercial
-                      ? "border border-[#947347]/45 bg-[#F7F3EA] text-[#172820] hover:border-[#172820]"
-                      : "text-[#172820]/85 hover:bg-[#F7F3EA] hover:text-[#172820]"
+                      ? "bg-[#172820] !text-[#FCFAF6] [[data-theme=dark]_&]:!bg-[#E2C188] [[data-theme=dark]_&]:!text-[#101C16]"
+                      : "!text-[#172820] hover:bg-[#F7F3EA] [[data-theme=dark]_&]:!text-[#F7F3EA]/90 [[data-theme=dark]_&]:hover:bg-[#172820]"
                   }`}
                 >
                   {item.label}
@@ -162,7 +158,7 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile permanent navigation strip: Sector 150 Commercial + core links visible without hamburger */}
+        {/* Mobile permanent navigation strip */}
         <nav
           aria-label="Mobile quick navigation"
           className="grid grid-cols-2 gap-1.5 border-t border-[#172820]/10 bg-[#F7F3EA] px-3 py-2 lg:hidden sm:grid-cols-4"
@@ -178,14 +174,14 @@ export function Navbar() {
             Explore Land
           </Link>
           <Link
-            href="/commercial/noida-sector-150"
+            href="/destinations"
             className={`flex min-h-[38px] items-center justify-center rounded-lg px-2 text-center text-[11px] font-semibold ${
-              pathname.startsWith("/commercial")
+              pathname.startsWith("/destinations") || pathname.startsWith("/collections")
                 ? "bg-[#172820] !text-[#FCFAF6]"
-                : "border border-[#947347]/45 bg-[#FCFAF6] text-[#172820]"
+                : "border border-[#172820]/12 bg-[#FCFAF6] text-[#172820]"
             }`}
           >
-            Sector 150 Commercial
+            Destinations
           </Link>
           <Link
             href="/roi"

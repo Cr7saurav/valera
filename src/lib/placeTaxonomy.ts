@@ -112,8 +112,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "Separate revenue circle from Bodh Gaya. Never re-label a Gaya Ji parcel as Bodh Gaya.",
     latitude: 24.7914,
     longitude: 85.0002,
-    heroImage: null,
-    heroCaption: "Gaya Ji, Bihar · Separate locality dossier (site photography pending)",
+    heroImage: "/images/destinations/gaya-ji-vishnupad.jpg",
+    heroCaption: "Vishnupad Temple & Phalgu Belt, Gaya Ji, Bihar (Wikimedia Commons real location photo; parcel boundary photos pending)",
   },
   {
     slug: "bodh-gaya",
@@ -137,8 +137,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "ASI / heritage buffer height and commercial-use constraints verified parcel by parcel. Distinct from Gaya Ji.",
     latitude: 24.6961,
     longitude: 84.987,
-    heroImage: null,
-    heroCaption: "Bodh Gaya, Bihar · Separate locality dossier (site photography pending)",
+    heroImage: "/images/destinations/bodh-gaya-mahabodhi.jpg",
+    heroCaption: "Mahabodhi Temple Complex, Bodh Gaya, Bihar (Wikimedia Commons real location photo; parcel boundary photos pending)",
   },
   {
     slug: "vrindavan",
@@ -156,8 +156,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "Distinct agricultural vs residential land-use conversion (Section 80 UP Revenue Code) checked before listing.",
     latitude: 27.565,
     longitude: 77.6593,
-    heroImage: null,
-    heroCaption: "Vrindavan, Uttar Pradesh · Independent chapter (shoot list pending)",
+    heroImage: "/images/destinations/vrindavan-heritage.jpg",
+    heroCaption: "Vrindavan Heritage Corridor, Uttar Pradesh (Wikimedia Commons real location photo; parcel photos pending)",
   },
   {
     slug: "haridwar",
@@ -175,8 +175,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "Uttarakhand Section 154 land-ceiling/domicile compliance required for agricultural vs approved plotted/residential purchases.",
     latitude: 29.9457,
     longitude: 78.1642,
-    heroImage: null,
-    heroCaption: "Haridwar, Uttarakhand · Independent chapter (shoot list pending)",
+    heroImage: "/images/destinations/haridwar-har-ki-pauri.jpg",
+    heroCaption: "Har Ki Pauri Evening Ganga View, Haridwar, Uttarakhand (Wikimedia Commons real location photo; parcel photos pending)",
   },
   {
     slug: "rishikesh",
@@ -194,8 +194,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "UK-RERA, Ganga NGT setback norms, and Uttarakhand residential eligibility checked per asset.",
     latitude: 30.1258,
     longitude: 78.3186,
-    heroImage: "/images/projects/rishikesh-ganga-valley-wellness-residences.jpg",
-    heroCaption: "Rishikesh, Uttarakhand · Destination context image",
+    heroImage: "/images/destinations/rishikesh-ganga-valley.jpg",
+    heroCaption: "Rishikesh Ganga Valley & Tapovan Bridge Corridor (Wikimedia Commons real location photo)",
   },
   {
     slug: "garhmukteshwar",
@@ -213,8 +213,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "Revenue mutation, 100+ sq.yd plotted dimensions, and local authority layout compliance verified per plot.",
     latitude: 28.762,
     longitude: 78.1799,
-    heroImage: "/images/projects/nandini-greens-garhmukteshwar-plots.jpg",
-    heroCaption: "Garhmukteshwar (NH-9), UP · Locality plot context",
+    heroImage: "/images/destinations/garhmukteshwar-ganga.jpg",
+    heroCaption: "Ganga Corridor at Garhmukteshwar, UP (Wikimedia Commons real location photo)",
   },
   {
     slug: "jim-corbett",
@@ -233,7 +233,7 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
     latitude: 29.4018,
     longitude: 79.1265,
     heroImage: "/images/projects/jim-corbett-managed-agro-eco-estates.jpg",
-    heroCaption: "Ramnagar / Corbett region, Uttarakhand · Destination context only",
+    heroCaption: "Ramnagar / Corbett Foothill Region, Uttarakhand · Regional landscape context",
   },
   {
     slug: "goa",
@@ -251,8 +251,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "No implied beachfront or villa construction rights without CRZ-III/II clearance and conversion sanad.",
     latitude: 15.4909,
     longitude: 73.8278,
-    heroImage: null,
-    heroCaption: "Goa · Destination dossier (verified shoot list pending)",
+    heroImage: "/images/destinations/goa-coastal-chapora.jpg",
+    heroCaption: "Chapora Coastal Ridge, North Goa (Wikimedia Commons real location photo; parcel photos pending)",
   },
   {
     slug: "panchkula",
@@ -270,8 +270,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "Forest/PLPA Section 4 & 5 restrictions must be cleared on every foothill parcel before publishing.",
     latitude: 30.6942,
     longitude: 76.8606,
-    heroImage: null,
-    heroCaption: "Panchkula, Haryana · Destination dossier (shoot list pending)",
+    heroImage: "/images/destinations/panchkula-morni-hills.jpg",
+    heroCaption: "Morni Hills & Shivalik Foothills, Panchkula, Haryana (Wikimedia Commons real location photo; parcel photos pending)",
   },
   {
     slug: "dehradun",
@@ -295,8 +295,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "MDDA map approval, slope-stability setback, and Uttarakhand Section 154 land-ceiling rules (for out-of-state buyers of agrarian land) checked before purchase.",
     latitude: 30.3752,
     longitude: 78.0811,
-    heroImage: "/images/projects/dehradun-rajpur-foothills-plots.jpg",
-    heroCaption: "Dehradun / Rajpur Foothills · Conceptual aerial visual of terraced plots",
+    heroImage: "/images/destinations/dehradun-valley.jpg",
+    heroCaption: "Doon Valley & Shivalik Foothills Vista, Dehradun (Wikimedia Commons real location photo)",
   },
   {
     slug: "noida",
@@ -314,8 +314,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "Noida Authority lease terms, Sports City SC/sub-lease relief checks, and UP stamp duty (7%) verified per phase.",
     latitude: 28.435,
     longitude: 77.475,
-    heroImage: "/images/sector150-skyline.jpg",
-    heroCaption: "Sector 150 & Noida Expressway, UP · Corridor context",
+    heroImage: "/images/destinations/noida-expressway-city.jpg",
+    heroCaption: "Noida Expressway & SEZ Tech Corridor, UP (Wikimedia Commons real location photo)",
   },
   {
     slug: "jewar",
@@ -333,8 +333,8 @@ export const DEFAULT_DESTINATIONS: DestinationRecord[] = [
       "Distinguish YEIDA notified sector plots from Section 143 freehold abadi/residential layouts in Jattari.",
     latitude: 28.14,
     longitude: 77.605,
-    heroImage: "/images/projects/anugrah-homes-jattari-jewar-plots.webp",
-    heroCaption: "Jattari / Jewar Corridor, UP · Plotted corridor context",
+    heroImage: "/images/destinations/jewar-yamuna-corridor.jpg",
+    heroCaption: "Yamuna Expressway — Jewar Airport Corridor, UP (Wikimedia Commons real location photo)",
   },
   {
     slug: "noida-sector-150-commercial",
@@ -406,8 +406,8 @@ export const DESTINATION_RESEARCH: Record<string, DestinationResearchProfile> = 
       "Unhurried riverfront town anchored by Yoga Ashrams, Ganga mornings, and multi-generational family ties. Best suited for Bihar-origin families, spiritual practitioners, retirement planners, and patient long-term holders.",
     disadvantagesAndExitRisks:
       "Slower institutional resale liquidity than Delhi-NCR; requires careful Bihar Jamabandi/mutation verification and strict flood-plain setback inspection before transaction.",
-    conceptualVisualUrl: "/images/munger-ganga-yoga-hero.jpg",
-    conceptualVisualCaption: "Conceptual architectural visualization of Ganga Darshan sunrise in Munger (verified on-site parcel photographs pending).",
+    conceptualVisualUrl: "/images/destinations/munger-yoga-heritage.jpg",
+    conceptualVisualCaption: "Bihar School of Yoga, Ganga Darshan Hilltop, Munger (Wikimedia Commons real location photo; verified parcel boundary photographs pending).",
   },
   noida: {
     historyAndSpiritualMeaning:

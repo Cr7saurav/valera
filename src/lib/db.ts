@@ -3040,6 +3040,12 @@ function seedDatabase(db: DatabaseSync) {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   );
 
+  const syncDestMedia = db.prepare(
+    `UPDATE destinations
+     SET hero_image = ?, hero_caption = ?
+     WHERE slug = ? AND (hero_image IS NULL OR hero_image LIKE '/images/projects/%' OR hero_image = '/images/sector150-skyline.jpg')`
+  );
+
   for (const d of DEFAULT_DESTINATIONS) {
     upsertDest.run(
       d.slug,
@@ -3059,6 +3065,7 @@ function seedDatabase(db: DatabaseSync) {
       d.isPrimaryOrigin ? 1 : 0,
       "published"
     );
+    syncDestMedia.run(d.heroImage, d.heroCaption, d.slug);
   }
 }
 
