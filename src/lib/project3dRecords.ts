@@ -569,8 +569,9 @@ export function getPropertyDigitalTwinRecord(property: Property): PropertyDigita
   const bearingDeg = 12;
   const isWarehouse = profile.archetype === 'logistics-warehouse';
   const isCommercial = profile.archetype === 'commercial-plaza';
-  const halfW = isWarehouse ? 95 : 80;
-  const halfD = isWarehouse ? 72 : 76;
+  const isLargeCampus = !isWarehouse && profile.towerCount >= 14;
+  const halfW = isWarehouse ? 95 : isLargeCampus ? 115 : 80;
+  const halfD = isWarehouse ? 72 : isLargeCampus ? 104 : 76;
   const boundaryLocalM: [number, number][] = [
     [-halfW, -halfD],
     [halfW, -halfD],
@@ -618,7 +619,7 @@ export function getPropertyDigitalTwinRecord(property: Property): PropertyDigita
       });
     }
   } else {
-    const count = Math.min(profile.towerCount, 12);
+    const count = Math.min(profile.towerCount, 20);
     for (let i = 0; i < count; i++) {
       const ang = (i / count) * Math.PI * 2;
       structures.push({
@@ -626,10 +627,10 @@ export function getPropertyDigitalTwinRecord(property: Property): PropertyDigita
         label: isCommercial ? `Block ${String.fromCharCode(65 + i)}` : `Tower ${i + 1}`,
         subtitle: profile.featureAmenity,
         kind: isCommercial ? 'commercial-block' : 'tower',
-        localPosM: [Math.cos(ang) * 46, Math.sin(ang) * 42],
+        localPosM: [Math.cos(ang) * (count >= 14 ? 82 : 46), Math.sin(ang) * (count >= 14 ? 74 : 42)],
         rotYRad: -ang,
-        widthM: isCommercial ? 24 : 18,
-        depthM: isCommercial ? 18 : 12,
+        widthM: isCommercial ? 24 : count >= 14 ? 15 : 18,
+        depthM: isCommercial ? 18 : count >= 14 ? 11 : 12,
         floors: profile.floorsPerTower,
         floorHeightM: 3.15,
         archStyle: isCommercial ? 'modern-glass' : profile.towerStyle === 'spanish-arches' ? 'pious-spanish' : 'canary-fin',

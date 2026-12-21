@@ -16,6 +16,8 @@ export interface ProjectedAerialAnchor {
   visible: boolean;
 }
 
+export type StreetViewWaypoint = 'gate' | 'boulevard' | 'central' | 'clubhouse';
+
 export interface AerialSceneController {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
@@ -25,6 +27,7 @@ export interface AerialSceneController {
   setConceptVillaVisible: (visible: boolean) => void;
   highlightSelection: (structureId: string | null, floorNumber: number | null) => void;
   focusStructure: (structureId: string | null, reducedMotion?: boolean) => void;
+  setStreetViewPreset: (waypoint: StreetViewWaypoint, reducedMotion?: boolean) => void;
   resetCamera: (isMobile: boolean, reducedMotion?: boolean) => void;
   pickAtNdc: (ndcX: number, ndcY: number) => { structureId: string; floorNumber?: number } | null;
   getProjectedAnchors: (width: number, height: number) => ProjectedAerialAnchor[];
@@ -514,6 +517,62 @@ export function buildAerialOverviewScene(
     return out;
   };
 
+  let minCameraY = 10;
+
+  const setStreetViewPreset = (waypoint: StreetViewWaypoint, reducedMotion = false) => {
+    minCameraY = 1.8;
+    controls.minDistance = 6;
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
+
+    const rotY = siteBundle.siteRoot.rotation.y;
+    const gate = record.accessGatesLocalM[0] ?? [0, 62];
+    const [gx, gz] = gate;
+    const gateDist = Math.max(18, Math.hypot(gx, gz));
+    const ux = gx / gateDist;
+    const uz = gz / gateDist;
+    const isHighrise = record.profile.archetype === 'highrise-residential' || record.profile.archetype === 'commercial-plaza';
+
+    let camLocal = new THREE.Vector3(gx + ux * 20, 2.9, gz + uz * 20);
+    let tgtLocal = new THREE.Vector3(gx * 0.45, isHighrise ? 12 : 4.2, gz * 0.45);
+
+    if (waypoint === 'boulevard') {
+      camLocal = new THREE.Vector3(gx * 0.72 + uz * 3.5, 3.0, gz * 0.72 - ux * 3.5);
+      tgtLocal = new THREE.Vector3(0, isHighrise ? 14 : 3.8, 0);
+    } else if (waypoint === 'central') {
+      camLocal = new THREE.Vector3(-uz * 20, 2.8, ux * 20);
+      tgtLocal = new THREE.Vector3(uz * 14, isHighrise ? 22 : 4.5, -ux * 14);
+    } else if (waypoint === 'clubhouse') {
+      const club =
+        record.structures.find((s) => s.kind === 'clubhouse') ||
+        record.structures.find((s) => s.kind !== 'plot') ||
+        record.structures[0];
+      if (club) {
+        camLocal = new THREE.Vector3(club.localPosM[0] + ux * 24, 3.2, club.localPosM[1] + uz * 24);
+        tgtLocal = new THREE.Vector3(club.localPosM[0], club.kind === 'plot' ? 3.5 : 8.5, club.localPosM[1]);
+      }
+    }
+
+    camLocal.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
+    tgtLocal.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
+    desiredCamPos.copy(camLocal);
+    desiredTarget.copy(tgtLocal);
+
+    if (reducedMotion) {
+      camera.position.copy(desiredCamPos);
+      controls.target.copy(desiredTarget);
+      transitionActive = false;
+    } else {
+      transitionActive = true;
+    }
+  };
+
+  const wrappedResetCamera = (isMobile: boolean, reducedMotion = false) => {
+    minCameraY = 10;
+    controls.minDistance = 68;
+    controls.maxPolarAngle = Math.PI / 2 - 0.09;
+    resetCamera(isMobile, reducedMotion);
+  };
+
   const update = (deltaSec: number) => {
     if (transitionActive) {
       const alpha = Math.min(1, deltaSec * 5.2);
@@ -528,7 +587,7 @@ export function buildAerialOverviewScene(
     }
 
     // Clamp camera height cleanly above ground at all zoom levels
-    if (camera.position.y < 10) camera.position.y = 10;
+    if (camera.position.y < minCameraY) camera.position.y = minCameraY;
     controls.update();
   };
 
@@ -549,7 +608,8 @@ export function buildAerialOverviewScene(
     highlightSelection: (structureId, floorNumber) =>
       siteBundle.highlightSelection(structureId, floorNumber ?? -1),
     focusStructure,
-    resetCamera,
+    setStreetViewPreset,
+    resetCamera: wrappedResetCamera,
     pickAtNdc,
     getProjectedAnchors,
     update,

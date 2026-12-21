@@ -101,10 +101,15 @@ function createBoundaryPolygonGeoJson(
   };
 }
 
-function buildFallbackRasterStyle(dark: boolean): maplibregl.StyleSpecification {
-  const tileUrl = dark
-    ? 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'
-    : 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png';
+function buildFallbackRasterStyle(
+  dark: boolean,
+  satelliteHybrid = true
+): maplibregl.StyleSpecification {
+  const tileUrl = satelliteHybrid
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    : dark
+      ? 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'
+      : 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png';
 
   return {
     version: 8,
@@ -113,7 +118,10 @@ function buildFallbackRasterStyle(dark: boolean): maplibregl.StyleSpecification 
         type: 'raster',
         tiles: [tileUrl],
         tileSize: 256,
-        attribution: '© OpenStreetMap contributors © CARTO',
+        maxzoom: satelliteHybrid ? 17 : 19,
+        attribution: satelliteHybrid
+          ? 'Imagery © Esri World Imagery • 3D Twin Spec-Calibrated'
+          : '© OpenStreetMap contributors © CARTO',
       },
     },
     layers: [
@@ -123,15 +131,33 @@ function buildFallbackRasterStyle(dark: boolean): maplibregl.StyleSpecification 
         source: 'carto-base',
         minzoom: 0,
         maxzoom: 20,
+        paint: {
+          'raster-brightness-max': dark ? 0.5 : 0.98,
+        },
       },
     ],
   };
 }
 
+function isVectorPolygonCoverLayer(layer: maplibregl.LayerSpecification): boolean {
+  const id = layer.id.toLowerCase();
+  return (
+    layer.type === 'background' ||
+    id.includes('landcover') ||
+    id.includes('landuse') ||
+    id.includes('park') ||
+    id.includes('water') ||
+    id.includes('grass') ||
+    id.includes('wood') ||
+    (layer.type === 'fill' && !id.includes('building'))
+  );
+}
+
 function adaptVectorStyleForValera(
   style: maplibregl.StyleSpecification,
   boundaryGeoJson: GeoJSON.Feature<GeoJSON.Polygon>,
-  timeOfDay: number
+  timeOfDay: number,
+  satelliteHybrid = true
 ): maplibregl.StyleSpecification {
   const cloned = JSON.parse(JSON.stringify(style)) as maplibregl.StyleSpecification;
   const isNight = timeOfDay > 0.72;
@@ -139,7 +165,20 @@ function adaptVectorStyleForValera(
 
   if (!Array.isArray(cloned.layers)) return cloned;
 
-  cloned.layers = cloned.layers.map((layer: maplibregl.LayerSpecification) => {
+  cloned.sources = {
+    ...cloned.sources,
+    'esri-satellite': {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 17,
+      attribution: 'Satellite © Esri World Imagery • 3D Buildings © OpenFreeMap / OSM',
+    },
+  };
+
+  const adaptedLayers = cloned.layers.map((layer: maplibregl.LayerSpecification) => {
     const id = layer.id.toLowerCase();
     const sourceLayer =
       'source-layer' in layer && typeof layer['source-layer'] === 'string'
@@ -167,7 +206,7 @@ function adaptVectorStyleForValera(
           ...(layer.type === 'fill'
             ? {
                 'fill-color': isNight ? '#1b2029' : isDusk ? '#3c3b46' : '#ddd6c7',
-                'fill-opacity': 0.55,
+                'fill-opacity': satelliteHybrid ? 0.3 : 0.55,
               }
             : {}),
           ...(layer.type === 'fill-extrusion'
@@ -176,30 +215,65 @@ function adaptVectorStyleForValera(
                   ? '#1d2430'
                   : isDusk
                     ? '#433f4a'
-                    : '#cfc7b7',
-                'fill-extrusion-opacity': 0.62,
+                    : '#d6cfc2',
+                'fill-extrusion-opacity': satelliteHybrid ? 0.72 : 0.65,
               }
             : {}),
         },
       } as maplibregl.LayerSpecification;
     }
 
-    if (layer.type === 'background') {
+    if (isVectorPolygonCoverLayer(layer)) {
+      return {
+        ...layer,
+        layout: {
+          ...(layer.layout || {}),
+          visibility: satelliteHybrid ? 'none' : 'visible',
+        },
+        ...(layer.type === 'background'
+          ? {
+              paint: {
+                ...layer.paint,
+                'background-color': isNight
+                  ? '#0a0f12'
+                  : isDusk
+                    ? '#1e2228'
+                    : '#dfe5d9',
+              },
+            }
+          : {}),
+      } as maplibregl.LayerSpecification;
+    }
+
+    if (satelliteHybrid && id.includes('road') && layer.type === 'line') {
       return {
         ...layer,
         paint: {
-          ...layer.paint,
-          'background-color': isNight
-            ? '#0a0f12'
-            : isDusk
-              ? '#1e2228'
-              : '#dfe5d9',
+          ...(layer.paint || {}),
+          'line-opacity': 0.38,
         },
-      };
+      } as maplibregl.LayerSpecification;
     }
 
     return layer;
   });
+
+  cloned.layers = [
+    {
+      id: 'valera-esri-satellite-base',
+      type: 'raster',
+      source: 'esri-satellite',
+      layout: {
+        visibility: satelliteHybrid ? 'visible' : 'none',
+      },
+      paint: {
+        'raster-brightness-max': isNight ? 0.45 : isDusk ? 0.72 : 1.0,
+        'raster-saturation': isNight ? -0.25 : 0.05,
+        'raster-contrast': 0.08,
+      },
+    } as maplibregl.LayerSpecification,
+    ...adaptedLayers,
+  ];
 
   return cloned;
 }
@@ -238,12 +312,16 @@ export default function MapLibreThreeView({
 
   const [webglFailed, setWebglFailed] = useState(false);
   const [mapReadyTick, setMapReadyTick] = useState(0);
+  const [satelliteHybrid, setSatelliteHybrid] = useState(true);
+  const [streetPitchActive, setStreetPitchActive] = useState(false);
 
   // Latest callbacks in refs so Map event listeners stay fresh without remounting
   const onSelectStructureRef = useRef(onSelectStructure);
   onSelectStructureRef.current = onSelectStructure;
   const timeOfDayRef = useRef(timeOfDay);
   timeOfDayRef.current = timeOfDay;
+  const satelliteHybridRef = useRef(satelliteHybrid);
+  satelliteHybridRef.current = satelliteHybrid;
 
   const boundaryGeoJson = useMemo(
     () => createBoundaryPolygonGeoJson(record),
@@ -278,14 +356,15 @@ export default function MapLibreThreeView({
           style: adaptVectorStyleForValera(
             rawStyle,
             boundaryGeoJson,
-            timeOfDayRef.current
+            timeOfDayRef.current,
+            satelliteHybridRef.current
           ),
           mode: 'vector',
         };
       } catch {
         window.clearTimeout(timeoutId);
         return {
-          style: buildFallbackRasterStyle(timeOfDayRef.current > 0.6),
+          style: buildFallbackRasterStyle(timeOfDayRef.current > 0.6, satelliteHybridRef.current),
           mode: 'raster',
         };
       }
@@ -296,7 +375,7 @@ export default function MapLibreThreeView({
       if (disposed || !containerRef.current) return;
 
       if (mode === 'raster') {
-        onStatusNote?.('Vector tiles unavailable — switched to CARTO raster base map');
+        onStatusNote?.('Vector tiles unavailable — Live Satellite Imagery base active');
       } else {
         onStatusNote?.(null);
       }
@@ -862,9 +941,83 @@ export default function MapLibreThreeView({
     );
   }
 
+  // Instant toggle between Live Satellite 3D Hybrid and Vector Atlas without rebuilding Three.js
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    try {
+      const style = map.getStyle();
+      if (!style?.layers) return;
+      if (map.getLayer('valera-esri-satellite-base')) {
+        map.setLayoutProperty(
+          'valera-esri-satellite-base',
+          'visibility',
+          satelliteHybrid ? 'visible' : 'none'
+        );
+      }
+      style.layers.forEach((l) => {
+        if (l.id === 'valera-esri-satellite-base') return;
+        const spec = l as maplibregl.LayerSpecification;
+        if (isVectorPolygonCoverLayer(spec) && map.getLayer(l.id)) {
+          map.setLayoutProperty(l.id, 'visibility', satelliteHybrid ? 'none' : 'visible');
+        }
+      });
+    } catch {
+      // ignore if style is not ready yet
+    }
+  }, [satelliteHybrid, mapReadyTick]);
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0a0f0d] [&_.maplibregl-ctrl-top-right]:top-[62px] [&_.maplibregl-ctrl-top-right]:right-2">
       <div ref={containerRef} className="h-full w-full" />
+      <div className="pointer-events-auto absolute top-[88px] left-1/2 z-30 flex max-w-[94vw] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-[#d6b47c]/35 bg-[#0e1512]/94 p-1 shadow-xl backdrop-blur-md">
+        <button
+          type="button"
+          onClick={() => setSatelliteHybrid(true)}
+          className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${
+            satelliteHybrid
+              ? 'bg-[#d6b47c] text-[#0c120f]'
+              : 'text-[#f4f1ea]/80 hover:text-[#f4f1ea]'
+          }`}
+        >
+          Satellite 3D
+        </button>
+        <button
+          type="button"
+          onClick={() => setSatelliteHybrid(false)}
+          className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${
+            !satelliteHybrid
+              ? 'bg-[#d6b47c] text-[#0c120f]'
+              : 'text-[#f4f1ea]/80 hover:text-[#f4f1ea]'
+          }`}
+        >
+          Atlas 3D
+        </button>
+        <span className="h-3.5 w-px bg-[#f4f1ea]/15" />
+        <button
+          type="button"
+          onClick={() => {
+            const m = mapRef.current;
+            if (!m) return;
+            const nextStreet = !streetPitchActive;
+            setStreetPitchActive(nextStreet);
+            m.flyTo({
+              center: [record.originWgs84.lng, record.originWgs84.lat],
+              zoom: nextStreet ? 17.25 : 16.45,
+              pitch: nextStreet ? 68 : 56,
+              bearing: record.bearingDeg - 18,
+              duration: reducedMotion ? 0 : 650,
+            });
+          }}
+          className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] transition ${
+            streetPitchActive
+              ? 'bg-emerald-500 text-[#07110d]'
+              : 'text-[#f4f1ea]/85 hover:text-[#f4f1ea]'
+          }`}
+        >
+          {streetPitchActive ? 'Street 68°' : 'Street Pitch'}
+        </button>
+      </div>
     </div>
   );
 }

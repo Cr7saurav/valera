@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { PropertyDigitalTwinRecord, TwinStructureSpec } from '@/lib/project3dRecords';
+import { buildStreetscapeDetails, createFacadeMullionTexture } from '@/three/buildStreetscapeDetails';
 
 export interface MetricFloorEntry {
   structureId: string;
@@ -268,6 +269,13 @@ export function buildMetricSiteScene(
   parcelMesh.position.y = 0.05;
   parcelMesh.receiveShadow = enableShadows;
   siteRoot.add(parcelMesh);
+
+  // Lazy-created curtain-wall mullion texture shared across high-rise & commercial towers
+  let sharedMullionTex: THREE.CanvasTexture | null = null;
+  const getFacadeMullionTex = (): THREE.CanvasTexture => {
+    if (!sharedMullionTex) sharedMullionTex = createFacadeMullionTexture();
+    return sharedMullionTex;
+  };
 
   // Clean subtle champagne gold / limestone boundary curb around verified parcel
   const perimeterPts = record.boundaryLocalM.map(([x, z]) => new THREE.Vector3(x, 0.45, z));
@@ -553,9 +561,11 @@ export function buildMetricSiteScene(
     } else if (spec.kind === 'warehouse-bay' || spec.kind === 'commercial-block') {
       const totalH = spec.floors * spec.floorHeightM;
       const col = spec.kind === 'warehouse-bay' ? '#3B424D' : '#263442';
+      const mullionMap = spec.kind === 'commercial-block' ? getFacadeMullionTex() : null;
       const mat = new THREE.MeshStandardMaterial({
         color: col,
-        roughness: 0.38,
+        map: mullionMap,
+        roughness: 0.36,
         metalness: 0.5,
       });
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(spec.widthM, totalH, spec.depthM), mat);
@@ -615,6 +625,8 @@ export function buildMetricSiteScene(
       for (let f = 1; f <= spec.floors; f++) {
         const fy = podiumH + (f - 0.5) * spec.floorHeightM;
         const floorMat = glassRecessMat.clone();
+        floorMat.map = getFacadeMullionTex();
+        floorMat.needsUpdate = true;
         const floorMesh = new THREE.Mesh(
           new THREE.BoxGeometry(w - 0.6, spec.floorHeightM * 0.72, d - 0.4),
           floorMat,
@@ -698,6 +710,9 @@ export function buildMetricSiteScene(
     siteRoot.add(grp);
   });
 
+  const streetscape = buildStreetscapeDetails(record, { enableShadows });
+  siteRoot.add(streetscape.group);
+
   const highlightSelection = (structureId: string | null, floorNumber: number) => {
     entries.forEach((e) => {
       const mat = e.mesh.material as THREE.MeshStandardMaterial;
@@ -730,6 +745,7 @@ export function buildMetricSiteScene(
     glassRecessMat.emissiveIntensity = 0.04 + glow * 0.55;
     poolWaterMat.emissiveIntensity = 0.08 + glow * 0.34;
     lawnMat.color.copy(new THREE.Color('#3C6639')).lerp(new THREE.Color('#1B301C'), glow);
+    streetscape.setTimeOfDay(tRaw);
   };
 
   const setConceptVillaVisible = (visible: boolean) => {
@@ -740,6 +756,8 @@ export function buildMetricSiteScene(
     glassTex.dispose();
     stoneTex.dispose();
     waterRippleTex.dispose();
+    if (sharedMullionTex) sharedMullionTex.dispose();
+    streetscape.dispose();
     outlineGeomCache.forEach((g) => g.dispose());
     siteRoot.traverse((obj) => {
       if ((obj as THREE.Mesh).geometry) (obj as THREE.Mesh).geometry.dispose();

@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 
-export type GenplanMainMode = 'aerial' | '3dmap';
+export type GenplanMainMode = 'aerial' | 'street' | '3dmap';
 export type NearbyCategory =
   | 'all'
   | 'society'
@@ -194,12 +194,12 @@ export function GenplanTopBar({
               <button
                 type="button"
                 onClick={() => {
-                  onToggleMode(mainMode === 'aerial' ? '3dmap' : 'aerial');
+                  onToggleMode(mainMode === '3dmap' ? 'aerial' : mainMode === 'aerial' ? 'street' : '3dmap');
                   setMenuOpen(false);
                 }}
                 className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-left text-white/85 transition hover:border-[#D6B47C]/40"
               >
-                Switch to {mainMode === 'aerial' ? '3D Map & Nearby' : 'Aerial Masterplan'}
+                Switch to {mainMode === 'aerial' ? 'Street 3D Eye-Level' : mainMode === 'street' ? 'Live Satellite 3D Map' : 'Aerial Masterplan'}
               </button>
               <button
                 type="button"
@@ -671,7 +671,7 @@ export function GenplanNearbyDock({
   );
 }
 
-/** Bottom-right rotating Compass + Genplan `Aerial | 3D Map` segmented mode switch. */
+/** Bottom-right rotating Compass + Genplan `Aerial | Street 3D | 3D Map` segmented mode switch. */
 export function GenplanBottomRightControls({
   compassDeg,
   mainMode,
@@ -700,6 +700,7 @@ export function GenplanBottomRightControls({
         {(
           [
             { id: 'aerial', label: 'Aerial' },
+            { id: 'street', label: 'Street 3D' },
             { id: '3dmap', label: '3D Map' },
           ] as { id: GenplanMainMode; label: string }[]
         ).map((tab) => {

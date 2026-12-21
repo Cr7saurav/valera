@@ -36,6 +36,7 @@ import {
   buildAerialOverviewScene,
   type AerialSceneController,
   type ProjectedAerialAnchor,
+  type StreetViewWaypoint,
 } from '@/three/buildAerialOverviewScene';
 
 interface Property3DExplorerProps {
@@ -106,6 +107,7 @@ export function Property3DExplorer({
   } | null>(null);
 
   const [mainMode, setMainMode] = useState<GenplanMainMode>('aerial');
+  const [streetWaypoint, setStreetWaypoint] = useState<StreetViewWaypoint>('gate');
   const [timeOfDay, setTimeOfDay] = useState<number>(0.28);
   const [selectedStructureId, setSelectedStructureId] = useState<string | null>(null);
   const [selectedFloor, setSelectedFloor] = useState<number | null>(null);
@@ -197,9 +199,10 @@ export function Property3DExplorer({
     return counts;
   }, [record.pois]);
 
-  // Mount & cleanly dispose Three.js Aerial scene whenever mainMode === 'aerial'
+  // Mount & cleanly dispose Three.js Aerial/Street scene whenever mainMode !== '3dmap'
+  const isThreeStage = mainMode !== '3dmap';
   useEffect(() => {
-    if (mainMode !== 'aerial') return;
+    if (!isThreeStage) return;
     const host = aerialCanvasHostRef.current;
     if (!host) return;
 
@@ -325,7 +328,7 @@ export function Property3DExplorer({
       aerialControllerRef.current = null;
       aerialRendererRef.current = null;
     };
-  }, [mainMode, record]);
+  }, [isThreeStage, record]);
 
   // Keep Aerial controller in sync with UI state without rebuilding scene
   useEffect(() => {
@@ -355,11 +358,25 @@ export function Property3DExplorer({
   }, [selectedStructureId]);
 
   const handleSelectMode = (nextMode: GenplanMainMode) => {
+    const prevMode = mainMode;
     setMainMode(nextMode);
     if (nextMode === 'aerial') {
       setIsNearbyOpen(false);
       setActivePoi(null);
+      if (prevMode === 'street') {
+        aerialControllerRef.current?.resetCamera(window.innerWidth < 768, reducedMotion);
+      }
+    } else if (nextMode === 'street') {
+      setIsNearbyOpen(false);
+      setActivePoi(null);
+      aerialControllerRef.current?.setStreetViewPreset(streetWaypoint, reducedMotion);
     }
+  };
+
+  const handleSelectStreetWaypoint = (wp: StreetViewWaypoint) => {
+    setStreetWaypoint(wp);
+    if (mainMode !== 'street') setMainMode('street');
+    aerialControllerRef.current?.setStreetViewPreset(wp, reducedMotion);
   };
 
   const handleToggleFullscreen = async () => {
@@ -383,6 +400,8 @@ export function Property3DExplorer({
         window.innerWidth < 768,
         reducedMotion
       );
+    } else if (mainMode === 'street') {
+      aerialControllerRef.current?.setStreetViewPreset(streetWaypoint, reducedMotion);
     } else {
       setResetSignal((n) => n + 1);
     }
@@ -605,12 +624,18 @@ export function Property3DExplorer({
         <button
           type="button"
           onClick={() =>
-            handleSelectMode(mainMode === 'aerial' ? '3dmap' : 'aerial')
+            handleSelectMode(mainMode === '3dmap' ? 'aerial' : mainMode === 'aerial' ? 'street' : '3dmap')
           }
           className="inline-flex items-center gap-1 rounded-full bg-[#D6B47C] px-3 py-1 text-[10.5px] font-bold text-[#14160F] transition hover:brightness-110"
         >
           <Compass className="h-3 w-3" />
-          <span>{mainMode === 'aerial' ? 'Switch to 3D Map' : 'Back to Aerial'}</span>
+          <span>
+            {mainMode === 'aerial'
+              ? 'Walk Street 3D'
+              : mainMode === 'street'
+                ? 'Live Satellite 3D Map'
+                : 'Back to Aerial'}
+          </span>
         </button>
 
         <a
@@ -640,8 +665,8 @@ export function Property3DExplorer({
       ref={wrapperRef}
       className="relative h-[620px] w-full overflow-hidden rounded-[22px] border border-[#D6B47C]/25 bg-[#0a0f0d] shadow-[0_24px_70px_rgba(0,0,0,0.55)] select-none md:h-[700px]"
     >
-      {/* 1. Primary Canvas Stage: Aerial (Three.js Studio) OR 3D Map (MapLibre GL JS + Three.js CustomLayer) */}
-      {mainMode === 'aerial' ? (
+      {/* 1. Primary Canvas Stage: Aerial / Street 3D (Three.js Studio) OR Live Satellite 3D Map */}
+      {isThreeStage ? (
         aerialWebglFailed ? (
           <div className="flex h-full w-full flex-col items-center justify-center bg-[#0d1511] px-6 text-center text-[#f4f1ea]">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#D6B47C]">
@@ -689,7 +714,7 @@ export function Property3DExplorer({
       )}
 
       {/* 2. Aerial Projected Anchors + Live SVG Distance Connector Line when a nearby landmark is clicked */}
-      {mainMode === 'aerial' && !aerialWebglFailed && (
+      {isThreeStage && !aerialWebglFailed && (
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
           {(() => {
             const heroAnchor = projectedAnchors.find((a) => a.id === 'hero' && a.visible);
@@ -810,7 +835,7 @@ export function Property3DExplorer({
         <GenplanTopBar
           title={record.shortTitle}
           locationCaption={property.microMarket.split('(')[0].trim()}
-          showBack={selectedStructureId !== null || mainMode === '3dmap'}
+          showBack={selectedStructureId !== null || mainMode !== 'aerial'}
           onBack={() => {
             if (selectedStructureId) {
               setSelectedStructureId(null);
@@ -882,7 +907,10 @@ export function Property3DExplorer({
                     <div className="text-[9.5px] font-semibold uppercase tracking-wider text-[#D6B47C]">
                       Distance from {record.shortTitle}
                     </div>
-                    <div className="mt-0.5 text-sm font-semibold text-white">
+                    <div
+                      className="mt-0.5 text-sm font-semibold"
+                      style={{ color: '#F7F3EA' }}
+                    >
                       {activePoi.name}
                     </div>
                     <div className="text-[10px] text-white/70">
@@ -916,7 +944,7 @@ export function Property3DExplorer({
                   </div>
                 </div>
 
-                {mainMode === 'aerial' && (
+                {isThreeStage && (
                   <button
                     type="button"
                     onClick={() => handleSelectMode('3dmap')}
@@ -938,7 +966,7 @@ export function Property3DExplorer({
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D6B47C]">
               {selectedStructure
                 ? `Selected · ${selectedStructure.id}`
-                : `${mainMode === 'aerial' ? 'Aerial Overview' : 'Georeferenced 3D Map'} · ${timePhaseLabel}`}
+                : `${mainMode === 'aerial' ? 'Aerial Overview' : mainMode === 'street' ? 'Street 3D Eye-Level' : 'Live Satellite 3D'} · ${timePhaseLabel}`}
             </span>
             <button
               type="button"
@@ -988,11 +1016,11 @@ export function Property3DExplorer({
               )}
             </button>
 
-            <div className="ml-2 flex shrink-0 items-center rounded-full border border-white/15 bg-black/50 p-0.5 text-[10px] font-semibold">
+            <div className="ml-2 flex shrink-0 items-center rounded-full border border-white/15 bg-black/50 p-0.5 text-[9.5px] font-semibold">
               <button
                 type="button"
                 onClick={() => handleSelectMode('aerial')}
-                className={`rounded-full px-2.5 py-0.5 ${
+                className={`rounded-full px-2 py-0.5 ${
                   mainMode === 'aerial'
                     ? 'bg-[#D6B47C] text-[#14160F]'
                     : 'text-white/75'
@@ -1002,8 +1030,19 @@ export function Property3DExplorer({
               </button>
               <button
                 type="button"
+                onClick={() => handleSelectMode('street')}
+                className={`rounded-full px-2 py-0.5 ${
+                  mainMode === 'street'
+                    ? 'bg-[#D6B47C] text-[#14160F]'
+                    : 'text-white/75'
+                }`}
+              >
+                Street
+              </button>
+              <button
+                type="button"
                 onClick={() => handleSelectMode('3dmap')}
-                className={`rounded-full px-2.5 py-0.5 ${
+                className={`rounded-full px-2 py-0.5 ${
                   mainMode === '3dmap'
                     ? 'bg-[#D6B47C] text-[#14160F]'
                     : 'text-white/75'
@@ -1055,8 +1094,35 @@ export function Property3DExplorer({
         )}
       </div>
 
+      {/* Street 3D Pedestrian Waypoint Bar (positioned clear of top instruction pill) */}
+      {mainMode === 'street' && (
+        <div className="pointer-events-auto absolute top-[88px] left-1/2 z-30 flex max-w-[94vw] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-[#D6B47C]/40 bg-[#0d1511]/94 p-1 shadow-xl backdrop-blur-md">
+          {(
+            [
+              { id: 'gate', label: 'Entry Gate' },
+              { id: 'boulevard', label: 'Boulevard' },
+              { id: 'central', label: 'Central Court' },
+              { id: 'clubhouse', label: 'Club / Landmark' },
+            ] as { id: StreetViewWaypoint; label: string }[]
+          ).map((wp) => (
+            <button
+              key={wp.id}
+              type="button"
+              onClick={() => handleSelectStreetWaypoint(wp.id)}
+              className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
+                streetWaypoint === wp.id
+                  ? 'bg-[#D6B47C] text-[#14160F]'
+                  : 'text-white/75 hover:text-white'
+              }`}
+            >
+              {wp.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* 8. Bottom Center Nearby Category Dock + Clickable Nearby Strip (Aerial 3D & 3D Map) */}
-      <div className="pointer-events-none absolute inset-x-2 bottom-14 z-30 flex flex-col items-center gap-2 md:bottom-14">
+      <div className="pointer-events-none absolute inset-x-2 bottom-[104px] z-30 flex flex-col items-center gap-2 md:bottom-[104px]">
         {isNearbyOpen && (
           <div className="pointer-events-auto flex max-w-2xl items-center gap-1.5 overflow-x-auto rounded-full border border-[#D6B47C]/35 bg-[#0C0E12]/92 px-3 py-1.5 shadow-2xl backdrop-blur-xl">
             {record.pois
