@@ -227,6 +227,21 @@ html[data-theme="light"] .private-solid-dark {
   color: #fcfaf6 !important;
 }
 
+/* Subtle live aerial Ken Burns motion (honors reduced motion automatically via rule below) */
+@keyframes lrKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.075) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+.lr-kenburns-active {
+  animation: lrKenBurns 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
 /* Accessible keyboard focus ring */
 a:focus-visible,
 button:focus-visible,

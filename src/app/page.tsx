@@ -3,6 +3,10 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HeroLivePhotoBackdrop } from "@/components/HeroLivePhotoBackdrop";
 import { HomeCollectionChapter } from "@/components/HomeCollectionChapter";
+import {
+  PurposeChapterLiveShowcase,
+  type PurposeReelSlide,
+} from "@/components/PurposeChapterLiveShowcase";
 import { HomeLandFinder } from "@/components/HomeLandFinder";
 import { VisitOrInterestForm } from "@/components/VisitOrInterestForm";
 import { listPublishedDestinations, listPublishedProperties } from "@/lib/db";
@@ -129,76 +133,150 @@ export default function HomePage() {
         </div>
 
         <div className="space-y-10 sm:space-y-14">
-          {[
-            {
-              href: "/land/residential",
-              number: "01",
-              kicker: "Residential, Villa & Retreat Sanctuary Plots",
-              title: "Live & Evolve",
-              subtitle: "Freehold Homes Built for Stillness & Generations",
-              story:
-                "Imagine waking before the city stirs—morning sunlight filtering across your own courtyard while elders read on the verandah and children grow up beside mature trees instead of concrete walls. Every Live & Evolve parcel is vetted for clean freehold title, wide paved approach roads, and peaceful low-density neighborhoods so your family builds a sanctuary without legal anxiety.",
-              image: "/images/luxmi-raadha-land-aerial.jpg",
-              alt: "Expansive aerial view of masterplanned residential villa plots and lush riverside greens",
-              badge: "Conceptual Sanctuary Aerial",
-              cta: "Explore Live & Evolve",
-            },
-            {
-              href: "/land/agricultural",
-              number: "02",
-              kicker: "Orchards, Bagicha & Foothill Agrarian Estates",
-              title: "Farm & Grow",
-              subtitle: "Living Soil, Fruit Canopies & Unhurried Abundance",
-              story:
-                "There is quiet wealth in walking beneath your own mango, litchi, and timber canopy—knowing the earth you tend feeds your family table and anchors your roots for decades to come. Before you invest in any farmland or bagicha estate, we draw a firm boundary around truth: verifying state agriculture eligibility, domicile rules, khasra mutation lines, and permitted land use upfront.",
-              image: "/images/agriculture.jpg",
-              alt: "Misty sunrise over sunlit terraced orchards and hillside estate pavilion",
-              badge: "Conceptual Orchard Estate",
-              cta: "Explore Farm & Grow",
-            },
-            {
-              href: "/land/commercial",
-              number: "03",
-              kicker: "Expressway High-Street, SEZ Offices & Logistics Land",
-              title: "Build a Business",
-              subtitle: "Institutional Footfall & Capital-Compounding Arteries",
-              story:
-                "Prosperity expands when land sits at the crossroads of active trade, commuter rail, and air-cargo infrastructure—turning patient capital into durable operating cashflow. From Noida Expressway high-street floors to airport-corridor warehousing, we strip away brochure promises and anchor every commercial decision in net yield math, lease covenants, and exit liquidity.",
-              image: "/images/sector150-commercial-aerial.jpg",
-              alt: "Architectural aerial showcase of modern commercial plaza surrounded by expressway greens",
-              badge: "Conceptual Commercial Corridor",
-              cta: "Explore Build a Business",
-            },
-          ].map((chapter) => (
+          {(
+            [
+              {
+                href: "/land/residential",
+                number: "01",
+                kicker: "Residential, Villa & Retreat Sanctuary Plots",
+                title: "Live & Evolve",
+                subtitle: "Freehold Homes Built for Stillness & Generations",
+                story:
+                  "Imagine waking before the city stirs—morning sunlight filtering across your own courtyard while elders read on the verandah and children grow up beside mature trees instead of concrete walls. Every Live & Evolve parcel is vetted for clean freehold title, wide paved approach roads, and peaceful low-density neighborhoods so your family builds a sanctuary without legal anxiety.",
+                cta: "Explore Live & Evolve",
+                slides: [
+                  {
+                    src: "/images/luxmi-raadha-land-aerial.jpg",
+                    alt: "Conceptual aerial view of masterplanned residential villa plots and riverside greens",
+                    label: "Masterplanned Riverside Plots Aerial",
+                    scopeBadge: "Live Aerial View",
+                  },
+                  {
+                    src: "/images/projects/prateek-canary-sector-150-noida.webp",
+                    alt: "Prateek Canary residential towers overlooking Sector 150 golf greens",
+                    label: "Prateek Canary · Sector 150 Sports City, Noida",
+                    scopeBadge: "Inventory Showcase",
+                  },
+                  {
+                    src: "/images/projects/maxpine-skyline-aero-homes-jattari-jewar.jpg",
+                    alt: "Maxpine Skyline Aero Homes green corridor near Jewar Airport",
+                    label: "Maxpine Skyline Aero Homes · Jattari / Jewar Axis",
+                    scopeBadge: "Plotted Inventory",
+                  },
+                  {
+                    src: "/images/projects/anugrah-homes-jattari-jewar-plots.webp",
+                    alt: "Anugrah Homes Jattari internal paved road and street lighting",
+                    label: "Anugrah Homes · Jattari Paved Road Site View",
+                    scopeBadge: "Verified Site Road",
+                  },
+                  {
+                    src: "/images/projects/dehradun-rajpur-foothills-plots.jpg",
+                    alt: "Dehradun Rajpur Road terraced residential villa plots",
+                    label: "Rajpur Road Foothills · Dehradun Villa Plots",
+                    scopeBadge: "Foothill Sanctuary",
+                  },
+                ],
+              },
+              {
+                href: "/land/agricultural",
+                number: "02",
+                kicker: "Orchards, Bagicha & Foothill Agrarian Estates",
+                title: "Farm & Grow",
+                subtitle: "Living Soil, Fruit Canopies & Unhurried Abundance",
+                story:
+                  "There is quiet wealth in walking beneath your own mango, litchi, and timber canopy—knowing the earth you tend feeds your family table and anchors your roots for decades to come. Before you invest in any farmland or bagicha estate, we draw a firm boundary around truth: verifying state agriculture eligibility, domicile rules, khasra mutation lines, and permitted land use upfront.",
+                cta: "Explore Farm & Grow",
+                slides: [
+                  {
+                    src: "/images/agriculture.jpg",
+                    alt: "Misty sunrise over sunlit terraced orchards and hillside estate pavilion",
+                    label: "Terraced Orchards & Foothill Agro Pavilion",
+                    scopeBadge: "Live Orchard View",
+                  },
+                  {
+                    src: "/images/destinations/garhmukteshwar-ganga.jpg",
+                    alt: "Ganga agricultural plains belt in Garhmukteshwar",
+                    label: "Garhmukteshwar Ganga Basin Fertile Corridor",
+                    scopeBadge: "Real Corridor Photo",
+                  },
+                  {
+                    src: "/images/projects/nandini-greens-garhmukteshwar-plots.jpg",
+                    alt: "Nandini Greens plotted estates near NH-9 Garhmukteshwar",
+                    label: "Nandini Greens · Garhmukteshwar NH-9 Estates",
+                    scopeBadge: "Inventory Showcase",
+                  },
+                  {
+                    src: "/images/destinations/panchkula-morni-hills.jpg",
+                    alt: "Shivalik foothills terrain near Morni Hills Panchkula",
+                    label: "Shivalik Foothills · Orchard & Nature Terrain",
+                    scopeBadge: "Real Foothill Photo",
+                  },
+                ],
+              },
+              {
+                href: "/land/commercial",
+                number: "03",
+                kicker: "Expressway High-Street, SEZ Offices & Logistics Land",
+                title: "Build a Business",
+                subtitle: "Institutional Footfall & Capital-Compounding Arteries",
+                story:
+                  "Prosperity expands when land sits at the crossroads of active trade, commuter rail, and air-cargo infrastructure—turning patient capital into durable operating cashflow. From Noida Expressway high-street floors to airport-corridor warehousing, we strip away brochure promises and anchor every commercial decision in net yield math, lease covenants, and exit liquidity.",
+                cta: "Explore Build a Business",
+                slides: [
+                  {
+                    src: "/images/sector150-commercial-aerial.jpg",
+                    alt: "Architectural aerial showcase of modern commercial plaza surrounded by expressway greens",
+                    label: "Expressway Commercial & High-Street Plaza Aerial",
+                    scopeBadge: "Live Commercial Aerial",
+                  },
+                  {
+                    src: "/images/projects/sector-144-noida-expressway-commercial.jpg",
+                    alt: "Noida Expressway Grade-A SEZ campus in Sector 144 belt",
+                    label: "Sector 144 Noida Expressway Commercial Hub",
+                    scopeBadge: "Inventory Showcase",
+                  },
+                  {
+                    src: "/images/projects/sector-145-noida-sez-residential-commercial-plots.jpg",
+                    alt: "Sector 145 Noida SEZ mixed commercial and plotted corridor",
+                    label: "Sector 145 SEZ Corridor · Noida Expressway",
+                    scopeBadge: "SEZ Inventory",
+                  },
+                  {
+                    src: "/images/projects/dehradun-commercial-hospitality-plaza.jpg",
+                    alt: "Dehradun Rajpur Road high-street hospitality commercial plaza",
+                    label: "Dehradun Rajpur High-Street Commercial Plaza",
+                    scopeBadge: "Hospitality Yield",
+                  },
+                  {
+                    src: "/images/commercial.jpg",
+                    alt: "Glass facade Grade-A commercial office complex at twilight",
+                    label: "Grade-A Office & Institutional Asset Benchmark",
+                    scopeBadge: "Commercial Benchmark",
+                  },
+                ],
+              },
+            ] satisfies {
+              href: string;
+              number: string;
+              kicker: string;
+              title: string;
+              subtitle: string;
+              story: string;
+              cta: string;
+              slides: PurposeReelSlide[];
+            }[]
+          ).map((chapter) => (
             <Link
               key={chapter.href}
               href={chapter.href}
               className="group block overflow-hidden rounded-3xl border border-[#947347]/25 bg-[#FCFAF6] transition duration-300 hover:border-[#947347] hover:shadow-[0_24px_60px_rgba(16,28,22,0.12)]"
             >
-              {/* Large Cinematic Photography Frame */}
-              <div className="relative h-[280px] w-full overflow-hidden border-b border-[#947347]/20 bg-[#101C16] sm:h-[380px] lg:h-[450px]">
-                <Image
-                  src={chapter.image}
-                  alt={chapter.alt}
-                  fill
-                  sizes="(max-width: 1280px) 100vw, 1280px"
-                  className="object-cover object-center transition duration-700 group-hover:scale-[1.03]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1813]/80 via-[#0D1813]/15 to-transparent" />
-                <div className="absolute left-5 top-5 flex items-center gap-2 sm:left-7 sm:top-7">
-                  <span className="rounded-full border border-[#E2C188]/45 bg-[#0D1813]/80 px-3.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#E2C188] backdrop-blur-md">
-                    {chapter.badge}
-                  </span>
-                </div>
-                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-7 sm:left-8 sm:right-8">
-                  <span className="font-display text-5xl font-semibold leading-none text-[#E2C188]/90 sm:text-6xl">
-                    {chapter.number}
-                  </span>
-                  <span className="hidden rounded-full border border-[#FCFAF6]/25 bg-[#0D1813]/70 px-3.5 py-1.5 text-[11px] font-medium tracking-wider text-[#FCFAF6] backdrop-blur-md sm:inline-block">
-                    {chapter.subtitle}
-                  </span>
-                </div>
-              </div>
+              {/* Live Aerial & Inventory Motion Reel (exact same grand size) */}
+              <PurposeChapterLiveShowcase
+                number={chapter.number}
+                subtitle={chapter.subtitle}
+                slides={chapter.slides}
+              />
 
               {/* Commanding Title + Emotional Storytelling Below */}
               <div className="p-6 sm:p-10 lg:p-12">
