@@ -100,7 +100,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#F7F3EA]/80 sm:col-span-5 sm:justify-end">
-              <span>Authentic location photography (munger.nic.in &amp; Wikimedia Commons) · Parcel photos separate</span>
+              <span>Ambient riverfront footage · Site photos verified per parcel</span>
               <Link
                 href="/destinations/munger"
                 className="font-semibold text-[#E2C188] underline underline-offset-4"
