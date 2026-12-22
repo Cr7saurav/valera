@@ -111,7 +111,9 @@ export default async function DestinationPage({
                   className="object-cover"
                 />
                 <span className="absolute bottom-2 left-2 rounded-full bg-[#172820]/88 px-2.5 py-1 text-[10px] font-medium text-[#FCFAF6]">
-                  {!canonical.heroImage
+                  {isMunger
+                    ? "Munger Yoga Vision · Parcel Photos Pending"
+                    : !canonical.heroImage
                     ? "Real Regional Photo · Parcel Photos Pending"
                     : "Real Location Context · Parcel Photos Pending"}
                 </span>
@@ -141,58 +143,56 @@ export default async function DestinationPage({
         </div>
       </div>
 
-      {/* History, Spiritual Meaning & Price Trends (when documented for region) */}
+      {/* Munger Yoga Ethos Story Section */}
       {isMunger && (
-        <section className="mt-8 rounded-2xl border border-[#947347]/35 bg-[#FCFAF6] p-6">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#745834]">
-                Munger District &amp; Heritage Photo Gallery
-              </p>
-              <h2 className="font-display mt-1 text-2xl font-semibold text-[#172820]">
-                Authentic views from Munger, Bihar
-              </h2>
-            </div>
-            <span className="text-[11px] text-[#4C5851]">
-              Sources: Munger District Portal (munger.nic.in) &amp; Wikimedia Commons · Parcel boundary photos separate
-            </span>
+        <section className="mt-8 overflow-hidden rounded-2xl border border-[#947347]/35 bg-[#FCFAF6] p-6 sm:p-8">
+          <div className="max-w-3xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#745834]">
+              Our Roots · Munger in the Discipline of Yoga
+            </p>
+            <h2 className="font-display mt-1 text-2xl font-semibold text-[#172820] sm:text-3xl">
+              Four yogic principles that guide every land decision in Munger
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#36453D]">
+              Yoga in Munger is not performance—it is daily awareness of where you stand, how you breathe, and what you leave behind. We apply that same unhurried discipline before any land parcel goes live: firm ground (Asana), open horizon (Prana), calm reflection (Dhyana), and continuity across generations (Parampara).
+            </p>
           </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
-                src: "/images/destinations/munger-yoga-heritage.jpg",
-                title: "Bihar School of Yoga (Ganga Darshan)",
-                source: "Wikimedia Commons",
+                sanskrit: "01 · Sthira (Asana)",
+                title: "Firm Ground & Clear Title",
+                body: "Just as every posture begins with stable footing, every Munger plot must stand on verified Jamabandi, mutation records, and measured road width before we list it.",
               },
               {
-                src: "/images/destinations/munger-kharagpur-jheel.jpg",
-                title: "Sita Kund Thermal Heritage Site, Munger",
-                source: "District Portal (munger.nic.in)",
+                sanskrit: "02 · Prana (Breath)",
+                title: "River Light & Open Space",
+                body: "Between the Ganga bend and Kharagpur hills, Munger offers quiet sunrises and breathable space suited for sanctuaries, retreats, and calm family homes.",
               },
               {
-                src: "/images/destinations/munger-ganga-ghat.jpg",
-                title: "Ganga Bank & Ghat Landscape, Munger",
-                source: "Wikimedia Commons",
+                sanskrit: "03 · Dhyana (Clarity)",
+                title: "Zero Rush, Honest Math",
+                body: "In yoga there is no hurried shortcut; before committing capital, you inspect all entry duties, MVR rates, and hold timelines transparently.",
               },
-            ].map((item) => (
-              <figure
-                key={item.src}
-                className="overflow-hidden rounded-xl border border-[#172820]/12 bg-[#F7F3EA]"
+              {
+                sanskrit: "04 · Parampara (Legacy)",
+                title: "Generational Continuity",
+                body: "From Modagiri lore and Ganga Darshan's yoga lineage to your own family table, Munger represents land you hold with peace—not anxiety.",
+              },
+            ].map((pillar) => (
+              <div
+                key={pillar.sanskrit}
+                className="rounded-xl border border-[#172820]/12 bg-[#F7F3EA] p-4"
               >
-                <div className="relative h-44 w-full bg-[#101C16]">
-                  <Image
-                    src={item.src}
-                    alt={`${item.title} — ${item.source}`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, 33vw"
-                    className="object-cover"
-                  />
-                </div>
-                <figcaption className="p-3 text-xs">
-                  <span className="block font-semibold text-[#172820]">{item.title}</span>
-                  <span className="text-[11px] text-[#745834]">{item.source}</span>
-                </figcaption>
-              </figure>
+                <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#745834]">
+                  {pillar.sanskrit}
+                </p>
+                <h3 className="font-display mt-1.5 text-xl font-semibold text-[#172820]">
+                  {pillar.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#36453D]">{pillar.body}</p>
+              </div>
             ))}
           </div>
         </section>

@@ -87,17 +87,17 @@ export function HomeCollectionChapter({
           </div>
 
           <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#172820]/12 bg-[#F7F3EA] lg:col-span-6">
-            <div className="relative h-44 w-full border-b border-[#172820]/10 bg-[#101C16]">
+            <div className="relative h-52 w-full border-b border-[#172820]/10 bg-[#101C16]">
               <Image
-                src="/images/destinations/munger-yoga-heritage.jpg"
-                alt="Bihar School of Yoga, Ganga Darshan Hilltop in Munger, Bihar"
+                src="/images/munger-yoga-owner.jpg"
+                alt="Meditative yoga practice over tranquil sunset water — Munger Yoga Ethos"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#101C16]/85 via-[#101C16]/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#101C16]/85 via-[#101C16]/20 to-transparent" />
               <span className="absolute bottom-2.5 left-3.5 rounded-full bg-[#101C16]/85 px-2.5 py-1 text-[10px] font-medium text-[#E2C188]">
-                Bihar School of Yoga, Munger · Wikimedia Commons Real Location Photo
+                Munger · City of Yoga Philosophy · Parcel photos pending
               </span>
             </div>
 
@@ -189,7 +189,9 @@ export function HomeCollectionChapter({
                           {place.isPrimaryOrigin ? "Origin · Munger" : place.state}
                         </span>
                         <span className="absolute bottom-2.5 left-3 right-3 truncate text-[10px] font-medium text-[#F7F3EA]/90">
-                          {place.heroImage
+                          {place.slug === "munger"
+                            ? "Munger Yoga Vision · Parcel photos pending"
+                            : place.heroImage
                             ? "Real Location Photo · Parcel photos pending"
                             : "Regional Photo · Parcel photos pending"}
                         </span>

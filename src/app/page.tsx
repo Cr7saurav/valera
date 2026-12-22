@@ -225,10 +225,10 @@ export default function HomePage() {
           {[
             {
               href: "/destinations/munger",
-              title: "Munger · Ganga & Yoga Heritage",
-              subtitle: "Origin home of The House of Luxmi & Raadha · Bihar School of Yoga & Ganga Darshan",
-              image: "/images/destinations/munger-yoga-heritage.jpg",
-              caption: "Bihar School of Yoga, Munger (Wikimedia Commons) · 0 parcels live",
+              title: "Munger · City of Yoga & Legacy",
+              subtitle: "Home of Bihar School of Yoga · Stillness, clear soil title & multi-generational belonging",
+              image: "/images/munger-yoga-owner.jpg",
+              caption: "Munger Yoga Sanctuary Vision · 0 verified parcels live",
             },
             {
               href: "/destinations/noida",

@@ -375,7 +375,7 @@ export interface DestinationResearchProfile {
 export const DESTINATION_RESEARCH: Record<string, DestinationResearchProfile> = {
   munger: {
     historyAndSpiritualMeaning:
-      "Known historically as Modagiri (Monghyr) along the southern bank of the Ganga, Munger holds deep spiritual lore from Karna Chaura and Kashtharini Ghat to modern global yoga heritage. Founded in 1963 by Sri Swami Satyananda Saraswati, the Bihar School of Yoga (Ganga Darshan hilltop ashram) and Bihar Yoga Bharati (est. 1994, the world's first state-recognized Yoga University) anchored Munger as the City of Yoga.",
+      "Before cities and highways, yoga begins with stillness—just as responsible land ownership begins with clarity. Known historically as Modagiri (Monghyr) along the sweeping curve of the Ganga, Munger blends ancient spiritual roots from Karna Chaura and Kashtharini Ghat with modern global yogic discipline. Founded in 1963 by Sri Swami Satyananda Saraswati, the Bihar School of Yoga (Ganga Darshan hilltop ashram) and Bihar Yoga Bharati (est. 1994, the world's first state-recognized Yoga University) anchored Munger worldwide as the City of Yoga—teaching balance, breath (Prana), mindfulness (Dhyana), and disciplined stewardship (Parampara).",
     governmentPlanningUpdates: [
       {
         title: "Sri Krishna Setu (3.69 km Munger Ganga Bridge)",
@@ -403,11 +403,11 @@ export const DESTINATION_RESEARCH: Record<string, DestinationResearchProfile> = 
     localUnitsAndRegistryNote:
       "1 Decimal = 435.6 sq.ft (100 Decimals = 1 Acre). Regional Kattha measurements vary locally (~1,360–1,362 sq.ft)—always cross-verify exact circle MVR on Bihar Bhumijankari before booking.",
     lifeAndBuyerProfile:
-      "Unhurried riverfront town anchored by Yoga Ashrams, Ganga mornings, and multi-generational family ties. Best suited for Bihar-origin families, spiritual practitioners, retirement planners, and patient long-term holders.",
+      "Mornings by open water, mindful silence over rush, and multi-generational family roots inspired by Munger's yoga tradition. Suited for seekers, Bihar-origin families, retirement retreat planners, and patient stewards who value harmony and clear title ahead of speculation.",
     disadvantagesAndExitRisks:
       "Slower institutional resale liquidity than Delhi-NCR; requires careful Bihar Jamabandi/mutation verification and strict flood-plain setback inspection before transaction.",
-    conceptualVisualUrl: "/images/destinations/munger-yoga-heritage.jpg",
-    conceptualVisualCaption: "Bihar School of Yoga, Ganga Darshan Hilltop, Munger (Wikimedia Commons real location photo; verified parcel boundary photographs pending).",
+    conceptualVisualUrl: "/images/munger-yoga-owner.jpg",
+    conceptualVisualCaption: "Munger Yoga Sanctuary Vision — stillness at sunrise over calm waters (curated visual; on-site parcel boundary photographs pending).",
   },
   noida: {
     historyAndSpiritualMeaning:

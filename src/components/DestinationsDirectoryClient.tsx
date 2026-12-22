@@ -92,13 +92,13 @@ export function DestinationsDirectoryClient({
             <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#E2C188]/45 bg-[#172820] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#E2C188]">
-                  Registered Origin · Munger, Bihar
+                  Registered Origin · City of Yoga, Munger
                 </span>
                 <h2 className="font-display mt-3 text-3xl font-semibold leading-tight text-[#FCFAF6] sm:text-4xl">
-                  Our Roots Begin in Munger — Yoga Heritage &amp; Ganga Bank
+                  Munger — Where Yoga Discipline Meets Generational Land
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#F7F3EA]/85">
-                  Explore real district &amp; Wikimedia heritage views of Bihar School of Yoga (Ganga Darshan hilltop), Sita Kund thermal spring (Munger District Administration portal), and Ganga Ghats—paired transparently with parcel diligence status (0 verified parcels open; interest active).
+                  Home to the Bihar School of Yoga (Ganga Darshan hilltop) and serene bends of the Ganga, Munger taught us stillness before speculation: check the soil, verify every mutation line, and understand full holding cost before acquiring any parcel (0 verified parcels open; interest active).
                 </p>
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -106,45 +106,29 @@ export function DestinationsDirectoryClient({
                   href="/destinations/munger"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#E2C188] px-5 py-2.5 text-xs font-semibold text-[#101C16] transition hover:bg-[#C5A373]"
                 >
-                  Open Munger Full Dossier
+                  Read Munger Yoga Story
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-1 bg-[#0B1410] p-2 sm:gap-2 sm:p-3 lg:col-span-6">
-              {[
-                {
-                  src: "/images/destinations/munger-yoga-heritage.jpg",
-                  label: "Bihar School of Yoga",
-                  srcNote: "Wikimedia Commons",
-                },
-                {
-                  src: "/images/destinations/munger-kharagpur-jheel.jpg",
-                  label: "Sita Kund Thermal Spring",
-                  srcNote: "munger.nic.in",
-                },
-                {
-                  src: "/images/destinations/munger-ganga-ghat.jpg",
-                  label: "Ganga Bank, Munger",
-                  srcNote: "Wikimedia Commons",
-                },
-              ].map((img) => (
-                <figure key={img.src} className="relative min-h-[210px] overflow-hidden rounded-xl bg-[#172820]">
-                  <Image
-                    src={img.src}
-                    alt={`${img.label}, Munger (${img.srcNote})`}
-                    fill
-                    sizes="(max-width: 1024px) 33vw, 18vw"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#101C16]/90 via-transparent to-transparent" />
-                  <figcaption className="absolute inset-x-0 bottom-0 p-2.5 text-[10px]">
-                    <span className="block font-semibold text-[#FCFAF6]">{img.label}</span>
-                    <span className="text-[#E2C188]">{img.srcNote}</span>
-                  </figcaption>
-                </figure>
-              ))}
+            <div className="relative min-h-[260px] overflow-hidden bg-[#0B1410] lg:col-span-6">
+              <Image
+                src="/images/munger-yoga-owner.jpg"
+                alt="Meditative yoga posture at sunset over tranquil water — Munger Origin Philosophy"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#101C16]/85 via-transparent to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-4 text-xs">
+                <span className="block font-semibold text-[#FCFAF6]">
+                  Stillness, Prana &amp; Purpose — Munger Origin Story
+                </span>
+                <span className="text-[11px] text-[#E2C188]">
+                  Curated Munger Yoga Visual · Verified parcel boundary photos pending
+                </span>
+              </div>
             </div>
           </div>
         </div>

@@ -63,7 +63,7 @@ export function DestinationSatelliteMap({
             titleStatus: "Destination Reference Coordinates",
             summary: `Live satellite map centered at ${name}, ${state} (${latitude.toFixed(4)}° N, ${longitude.toFixed(4)}° E).`,
             highlights: [],
-            imageUrl: "/images/munger-ganga-yoga-hero.jpg",
+            imageUrl: "/images/munger-yoga-owner.jpg",
             isFeatured: false,
             createdAt: "2026-12-19",
           },

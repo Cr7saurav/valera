@@ -32,14 +32,14 @@ export interface ShootListGap {
 
 export const CURATED_MEDIA_MANIFEST: MediaAssetRecord[] = [
   {
-    filePath: "/images/munger-ganga-yoga-hero.jpg",
+    filePath: "/images/munger-yoga-owner.jpg",
     linkedSlug: "munger",
     scope: "representative_render",
-    ownerOrSource: "House of Luxmi & Raadha Studio Architectural Render (2026-12)",
+    ownerOrSource: "House of Luxmi & Raadha Owner-Provided Yoga Visual (2026-12)",
     licenseStatus: "internal_asset",
     captureDate: "2026-12",
-    caption: "Conceptual Ganga Darshan sunrise & yoga pavilion visualization (Munger verified parcel photography pending)",
-    alt: "Conceptual editorial sunrise view overlooking the Ganga river from Munger yoga terrace",
+    caption: "Munger Yoga Sanctuary Vision — meditation over calm sunset waters (parcel boundary photography pending)",
+    alt: "Person practicing seated meditation facing sunset horizon over tranquil water",
     reviewer: "Brand & Verification Desk",
   },
   {

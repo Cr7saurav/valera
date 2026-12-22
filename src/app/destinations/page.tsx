@@ -22,11 +22,14 @@ export default function DestinationsIndexPage() {
     const matching = properties.filter((p) => matchesDestination(p, dest.slug));
     const visualSrc =
       dest.heroImage || research?.conceptualVisualUrl || "/images/luxmi-raadha-land-aerial.jpg";
-    const visualBadge = dest.heroImage
-      ? "Real Location Photo · Parcel shoot pending"
-      : research?.conceptualVisualUrl
-      ? "Wikimedia Commons Regional Photo · Parcel photos pending"
-      : "Corridor Context Visual";
+    const visualBadge =
+      dest.slug === "munger"
+        ? "Munger Yoga Sanctuary Vision · Parcel photos pending"
+        : dest.heroImage
+        ? "Real Location Photo · Parcel shoot pending"
+        : research?.conceptualVisualUrl
+        ? "Regional Photo · Parcel photos pending"
+        : "Corridor Context Visual";
 
     return {
       slug: dest.slug,
