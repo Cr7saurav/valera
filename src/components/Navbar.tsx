@@ -57,14 +57,17 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-[1100] border-b border-[#172820]/12 bg-[#FCFAF6]/96 backdrop-blur-md [[data-theme=dark]_&]:border-[#C5A373]/22 [[data-theme=dark]_&]:bg-[#101C16]/95">
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[76px] sm:px-6">
-          <Link href="/" className="flex min-w-0 shrink items-center" aria-label="The House of Luxmi & Raadha Home">
-            <BrandLogo size={36} subtitle="Land. Love. Legacy. • Munger Origin" />
+      <header className="sticky top-0 z-[1100] border-b border-[#947347]/22 bg-[#FCFAF6]/95 backdrop-blur-xl [[data-theme=dark]_&]:border-[#C5A373]/25 [[data-theme=dark]_&]:bg-[#0D1813]/95">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[84px] sm:px-6">
+          <Link href="/" className="flex min-w-0 shrink items-center transition hover:opacity-95" aria-label="The House of Luxmi & Raadha Home">
+            <BrandLogo size={42} subtitle="Land. Love. Legacy." />
           </Link>
 
-          {/* Desktop: Clean 4 primary buyer sections */}
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+          {/* Desktop: Clean architectural capsule navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-1 rounded-full border border-[#947347]/24 bg-[#F7F3EA]/75 p-1 backdrop-blur-md [[data-theme=dark]_&]:border-[#C5A373]/25 [[data-theme=dark]_&]:bg-[#14231B]/85 lg:flex"
+          >
             {PRIMARY_LINKS.map((item) => {
               const active =
                 item.href === "/destinations"
@@ -74,10 +77,10 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[12px] font-medium tracking-wide transition ${
+                  className={`whitespace-nowrap rounded-full px-4 py-2 text-[12px] font-medium tracking-[0.06em] transition ${
                     active
-                      ? "bg-[#172820] !text-[#FCFAF6] [[data-theme=dark]_&]:!bg-[#E2C188] [[data-theme=dark]_&]:!text-[#101C16]"
-                      : "!text-[#172820] hover:bg-[#F7F3EA] [[data-theme=dark]_&]:!text-[#F7F3EA]/90 [[data-theme=dark]_&]:hover:bg-[#172820]"
+                      ? "bg-[#172820] !text-[#FCFAF6] shadow-sm [[data-theme=dark]_&]:!bg-[#E2C188] [[data-theme=dark]_&]:!text-[#101C16]"
+                      : "!text-[#172820] hover:bg-[#FCFAF6] [[data-theme=dark]_&]:!text-[#F7F3EA]/90 [[data-theme=dark]_&]:hover:bg-[#1D3127]"
                   }`}
                 >
                   {item.label}
@@ -148,9 +151,9 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setAuthOpen(true)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#172820]/20 bg-[#F7F3EA] px-3 py-1.5 text-xs font-medium text-[#172820] transition hover:border-[#947347]"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#947347]/38 bg-[#F7F3EA] px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#172820] transition hover:border-[#947347] [[data-theme=dark]_&]:border-[#C5A373]/35 [[data-theme=dark]_&]:bg-[#14231B] [[data-theme=dark]_&]:!text-[#F7F3EA] [[data-theme=dark]_&]:hover:border-[#E2C188] sm:min-h-[38px]"
                 >
-                  <LogIn className="h-3.5 w-3.5 text-[#947347]" />
+                  <LogIn className="h-3.5 w-3.5 text-[#C5A373]" />
                   <span>Sign in</span>
                 </button>
               </div>

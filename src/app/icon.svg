@@ -1,16 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="lrBg" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#21362C"/>
-      <stop offset="60%" stop-color="#172820"/>
-      <stop offset="100%" stop-color="#101C16"/>
+    <linearGradient id="lrBg" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A3025"/>
+      <stop offset="55%" stop-color="#101E17"/>
+      <stop offset="100%" stop-color="#0A140F"/>
     </linearGradient>
-    <linearGradient id="lrBrass" x1="20" y1="18" x2="100" y2="102" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#C5A373"/>
-      <stop offset="100%" stop-color="#947347"/>
+    <linearGradient id="lrGold" x1="16" y1="14" x2="106" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5E2B3"/>
+      <stop offset="40%" stop-color="#D7B472"/>
+      <stop offset="72%" stop-color="#A67E42"/>
+      <stop offset="100%" stop-color="#E6C98C"/>
     </linearGradient>
   </defs>
-  <path d="M28 10 H92 L110 28 V92 L92 110 H28 L10 92 V28 Z" fill="url(#lrBg)" stroke="url(#lrBrass)" stroke-width="3.6"/>
-  <path d="M34 34 H44 V78 H62 V86 H34 V34 Z" fill="url(#lrBrass)"/>
-  <path d="M58 34 H76 C84.5 34 89 39 89 47 C89 53.5 85 57.8 78.5 59.5 L90 86 H79.5 L69 60.8 H67 V86 H58 V34 Z M67 42 V53.5 H75 C78.8 53.5 80.5 51.4 80.5 47.7 C80.5 44 78.8 42 75 42 H67 Z" fill="#FCFAF6"/>
+  <path d="M30 8 H90 L112 30 V90 L90 112 H30 L8 90 V30 Z" fill="url(#lrBg)" stroke="url(#lrGold)" stroke-width="2.5"/>
+  <path d="M33 14.5 H87 L105.5 33 V87 L87 105.5 H33 L14.5 87 V33 Z" stroke="url(#lrGold)" stroke-opacity="0.45" stroke-width="0.9"/>
+  <path d="M60 11 L63.2 14.5 L60 18 L56.8 14.5 Z" fill="url(#lrGold)"/>
+  <path d="M60 102 L63.2 105.5 L60 109 L56.8 105.5 Z" fill="url(#lrGold)"/>
+  <path d="M31 33 H44.5 V35.2 H41.2 V82 H55.8 C59.2 82 61.5 79.6 62.6 75.5 H64.8 L63.6 86 H31 V83.8 H34.5 V35.2 H31 V33 Z" fill="url(#lrGold)"/>
+  <path d="M55 33 H75.5 C84.5 33 89.5 38.2 89.5 46.2 C89.5 53.1 84.8 57.6 77.6 59.1 L88.2 82.8 L92 83.8 V86 H79.2 L68.8 60.4 H65 V83.8 H68.4 V86 H55 V83.8 H58.2 V35.2 H55 V33 Z M65 36.2 V57.4 H74 C79.5 57.4 82.4 53.9 82.4 46.8 C82.4 39.8 79.5 36.2 74 36.2 H65 Z" fill="#FCFAF6"/>
 </svg>

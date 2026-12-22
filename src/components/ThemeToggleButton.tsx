@@ -13,10 +13,10 @@ export function ThemeToggleButton() {
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to Warm Ivory Light Mode" : "Switch to Deep Forest Dark Mode"}
       title={isDark ? "Light Mode (Ivory)" : "Dark Mode (Evening)"}
-      className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition sm:min-h-[38px] sm:px-3 sm:py-1.5 ${
+      className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium tracking-wide transition sm:min-h-[38px] sm:px-3.5 sm:py-1.5 ${
         isDark
-          ? "border-[#C5A373]/45 bg-[#172820] text-[#F7F3EA] hover:border-[#E2C188]"
-          : "border-[#172820]/20 bg-[#F7F3EA] text-[#172820] hover:border-[#947347]"
+          ? "border-[#C5A373]/38 bg-[#14231B] text-[#F7F3EA] hover:border-[#E2C188]"
+          : "border-[#947347]/35 bg-[#F7F3EA] text-[#172820] hover:border-[#947347]"
       }`}
     >
       {isDark ? (
