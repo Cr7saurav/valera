@@ -112,84 +112,116 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 2A: Discover Your Purpose (Visual Photographic Cards) */}
-      <section aria-labelledby="purpose-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+      {/* SECTION 2A: Discover Your Purpose — Three Grand Aesthetic Storytelling Chapters */}
+      <section aria-labelledby="purpose-heading" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#172820]/12 pb-6 [[data-theme=dark]_&]:border-[#C5A373]/22">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#745834]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#745834]">
               Discover Your Purpose
             </p>
-            <h2 id="purpose-heading" className="font-display mt-1 text-2xl font-semibold text-[#172820] sm:text-3xl">
+            <h2 id="purpose-heading" className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#172820] sm:text-5xl">
               What would you like to create?
             </h2>
           </div>
-          <Link href="/compare" className="text-xs font-semibold text-[#745834] underline underline-offset-4">
+          <Link href="/compare" className="text-xs font-semibold tracking-wide text-[#745834] underline underline-offset-4 hover:text-[#172820]">
             Compare up to 3 holdings side-by-side &rarr;
           </Link>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="space-y-10 sm:space-y-14">
           {[
             {
               href: "/land/residential",
-              category: "01 · Live & Evolve",
-              title: "Residential & Villa Plots",
-              desc: "Freehold plots, retirement sanctuaries, and low-density second homes checked for clear title and approach road.",
+              number: "01",
+              kicker: "Residential, Villa & Retreat Sanctuary Plots",
+              title: "Live & Evolve",
+              subtitle: "Freehold Homes Built for Stillness & Generations",
+              story:
+                "Imagine waking before the city stirs—morning sunlight filtering across your own courtyard while elders read on the verandah and children grow up beside mature trees instead of concrete walls. Every Live & Evolve parcel is vetted for clean freehold title, wide paved approach roads, and peaceful low-density neighborhoods so your family builds a sanctuary without legal anxiety.",
               image: "/images/luxmi-raadha-land-aerial.jpg",
-              alt: "Conceptual aerial view of masterplanned residential villa plots and riverside greens",
-              badge: "Conceptual Land Aerial",
+              alt: "Expansive aerial view of masterplanned residential villa plots and lush riverside greens",
+              badge: "Conceptual Sanctuary Aerial",
+              cta: "Explore Live & Evolve",
             },
             {
               href: "/land/agricultural",
-              category: "02 · Farm & Grow",
-              title: "Orchards, Farmland & Estates",
-              desc: "Productive bagicha & agricultural estates with explicit zoning disclosures (resident & CLU clarity first).",
-              image: "/images/projects/jim-corbett-managed-agro-eco-estates.jpg",
-              alt: "Conceptual foothill agricultural estate and orchard landscape",
-              badge: "Conceptual Foothill Estate",
+              number: "02",
+              kicker: "Orchards, Bagicha & Foothill Agrarian Estates",
+              title: "Farm & Grow",
+              subtitle: "Living Soil, Fruit Canopies & Unhurried Abundance",
+              story:
+                "There is quiet wealth in walking beneath your own mango, litchi, and timber canopy—knowing the earth you tend feeds your family table and anchors your roots for decades to come. Before you invest in any farmland or bagicha estate, we draw a firm boundary around truth: verifying state agriculture eligibility, domicile rules, khasra mutation lines, and permitted land use upfront.",
+              image: "/images/agriculture.jpg",
+              alt: "Misty sunrise over sunlit terraced orchards and hillside estate pavilion",
+              badge: "Conceptual Orchard Estate",
+              cta: "Explore Farm & Grow",
             },
             {
               href: "/land/commercial",
-              category: "03 · Build a Business",
-              title: "Commercial, Retail & Warehousing",
-              desc: "Expressway retail, SEZ offices, and airport-corridor logistics evaluated on yield and exit depth.",
+              number: "03",
+              kicker: "Expressway High-Street, SEZ Offices & Logistics Land",
+              title: "Build a Business",
+              subtitle: "Institutional Footfall & Capital-Compounding Arteries",
+              story:
+                "Prosperity expands when land sits at the crossroads of active trade, commuter rail, and air-cargo infrastructure—turning patient capital into durable operating cashflow. From Noida Expressway high-street floors to airport-corridor warehousing, we strip away brochure promises and anchor every commercial decision in net yield math, lease covenants, and exit liquidity.",
               image: "/images/sector150-commercial-aerial.jpg",
-              alt: "Conceptual 3D aerial view of expressway commercial plaza and landscaped greens",
-              badge: "Conceptual 3D Render",
+              alt: "Architectural aerial showcase of modern commercial plaza surrounded by expressway greens",
+              badge: "Conceptual Commercial Corridor",
+              cta: "Explore Build a Business",
             },
-          ].map((card) => (
+          ].map((chapter) => (
             <Link
-              key={card.href}
-              href={card.href}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] transition hover:border-[#947347]"
+              key={chapter.href}
+              href={chapter.href}
+              className="group block overflow-hidden rounded-3xl border border-[#947347]/25 bg-[#FCFAF6] transition duration-300 hover:border-[#947347] hover:shadow-[0_24px_60px_rgba(16,28,22,0.12)]"
             >
-              <div className="relative h-56 w-full overflow-hidden border-b border-[#172820]/10 bg-[#101C16]">
+              {/* Large Cinematic Photography Frame */}
+              <div className="relative h-[280px] w-full overflow-hidden border-b border-[#947347]/20 bg-[#101C16] sm:h-[380px] lg:h-[450px]">
                 <Image
-                  src={card.image}
-                  alt={card.alt}
+                  src={chapter.image}
+                  alt={chapter.alt}
                   fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover transition duration-500 group-hover:scale-105"
+                  sizes="(max-width: 1280px) 100vw, 1280px"
+                  className="object-cover object-center transition duration-700 group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#101C16]/85 via-[#101C16]/15 to-transparent" />
-                <span className="absolute left-3 top-3 rounded-full bg-[#101C16]/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#E2C188] backdrop-blur-sm">
-                  {card.badge}
-                </span>
-                <p className="absolute bottom-3 left-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E2C188]">
-                  {card.category}
-                </p>
-              </div>
-              <div className="flex flex-1 flex-col justify-between p-6">
-                <div>
-                  <h3 className="font-display text-2xl font-semibold text-[#172820]">
-                    {card.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#4C5851]">{card.desc}</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1813]/80 via-[#0D1813]/15 to-transparent" />
+                <div className="absolute left-5 top-5 flex items-center gap-2 sm:left-7 sm:top-7">
+                  <span className="rounded-full border border-[#E2C188]/45 bg-[#0D1813]/80 px-3.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#E2C188] backdrop-blur-md">
+                    {chapter.badge}
+                  </span>
                 </div>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#172820] group-hover:text-[#745834]">
-                  Explore collection
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </span>
+                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 sm:bottom-7 sm:left-8 sm:right-8">
+                  <span className="font-display text-5xl font-semibold leading-none text-[#E2C188]/90 sm:text-6xl">
+                    {chapter.number}
+                  </span>
+                  <span className="hidden rounded-full border border-[#FCFAF6]/25 bg-[#0D1813]/70 px-3.5 py-1.5 text-[11px] font-medium tracking-wider text-[#FCFAF6] backdrop-blur-md sm:inline-block">
+                    {chapter.subtitle}
+                  </span>
+                </div>
+              </div>
+
+              {/* Commanding Title + Emotional Storytelling Below */}
+              <div className="p-6 sm:p-10 lg:p-12">
+                <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                  <div className="max-w-3xl">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#745834]">
+                      {chapter.number} · {chapter.kicker}
+                    </p>
+                    <h3 className="font-display mt-2 text-4xl font-semibold tracking-tight text-[#172820] sm:text-5xl lg:text-[54px] lg:leading-[1.05]">
+                      {chapter.title}
+                    </h3>
+                    <p className="mt-4 text-base leading-relaxed text-[#36453D] sm:text-[17px] sm:leading-[1.75]">
+                      {chapter.story}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0">
+                    <span className="lr-ink-btn inline-flex min-h-[48px] items-center gap-2.5 rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] transition group-hover:translate-x-0.5">
+                      {chapter.cta}
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </div>
               </div>
             </Link>
           ))}
