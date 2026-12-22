@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { HeroLivePhotoBackdrop } from "@/components/HeroLivePhotoBackdrop";
 import { HomeCollectionChapter } from "@/components/HomeCollectionChapter";
 import { HomeLandFinder } from "@/components/HomeLandFinder";
 import { VisitOrInterestForm } from "@/components/VisitOrInterestForm";
@@ -37,24 +38,9 @@ export default function HomePage() {
     <div className="bg-[#F7F3EA] text-[#172820]">
       {/* SECTION 1: Full-Bleed Atmospheric Opening Spread & Munger Origin */}
       <section className="relative flex min-h-[78vh] w-full items-end overflow-hidden border-b border-[#947347]/30 bg-[#101C16] text-[#FCFAF6]">
-        <Image
-          src="/images/munger-ganga-yoga-hero.jpg"
-          alt="Conceptual sunrise view overlooking the Ganga from a sandstone yoga terrace in Munger, Bihar"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#101C16] via-[#101C16]/60 to-[#101C16]/35"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#101C16]/85 via-[#101C16]/45 to-transparent"
-        />
+        <HeroLivePhotoBackdrop />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28 lg:pb-16">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:px-6 sm:pb-14 sm:pt-32 lg:pb-16">
           <div className="max-w-3xl">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#E2C188]/45 bg-[#101C16]/75 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FCFAF6] backdrop-blur-sm">
               <span className="text-[#E2C188]">The House of Luxmi &amp; Raadha</span>
@@ -114,7 +100,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#F7F3EA]/80 sm:col-span-5 sm:justify-end">
-              <span>Conceptual Munger destination visual · Verified site photos pending</span>
+              <span>Authentic location photography (munger.nic.in &amp; Wikimedia Commons) · Parcel photos separate</span>
               <Link
                 href="/destinations/munger"
                 className="font-semibold text-[#E2C188] underline underline-offset-4"
