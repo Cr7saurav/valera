@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -411,10 +412,12 @@ export function DeveloperShowcase({
                   className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#050A08] transition hover:border-[#D9B664]/55 hover:shadow-2xl"
                 >
                   <div className="media-overlay relative h-44 w-full overflow-hidden">
-                    <img
+                    <Image
                       src={prop.imageUrl}
                       alt={prop.title}
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover transition duration-700 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#050A08] via-black/25 to-black/35" />
 

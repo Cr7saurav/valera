@@ -27,6 +27,7 @@ export function HeroLivePhotoBackdrop() {
           alt="Morning sunlight filtering through green trees beside a calm riverfront landscape"
           fill
           priority
+          fetchPriority="high"
           sizes="100vw"
           className="object-cover object-center"
         />

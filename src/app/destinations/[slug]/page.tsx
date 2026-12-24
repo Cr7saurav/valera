@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, MapPin } from "lucide-react";
+import { ExternalLink, MapPin } from "lucide-react";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DestinationSatelliteMap } from "@/components/DestinationSatelliteMap";
+import { SeoFaqAccordion } from "@/components/SeoFaqAccordion";
+import { StructuredData } from "@/components/StructuredData";
 import { VisitOrInterestForm } from "@/components/VisitOrInterestForm";
+import { BRAND } from "@/lib/brand";
 import { listPublishedDestinations, listPublishedProperties } from "@/lib/db";
 import { formatInrCompact } from "@/lib/format";
 import {
@@ -11,8 +16,68 @@ import {
   matchesDestination,
   resolveDestinationSlug,
 } from "@/lib/placeTaxonomy";
+import {
+  absoluteUrl,
+  buildBreadcrumbJsonLd,
+  buildDestinationFaqs,
+  buildFaqJsonLd,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const destinations = listPublishedDestinations();
+  const canonical =
+    destinations.find((d) => d.slug === slug) ||
+    destinations.find((d) => d.slug === resolveDestinationSlug(slug));
+
+  if (!canonical) {
+    return {
+      title: "Destination Not Found | The HOLR",
+    };
+  }
+
+  const research = DESTINATION_RESEARCH[canonical.slug] || null;
+  const pageUrl = absoluteUrl(`/destinations/${canonical.slug}`);
+  const ogImage = canonical.heroImage || research?.conceptualVisualUrl || "/media/hero-sunrise-river-land-poster.jpg";
+  const title = `${canonical.name} Plots & Land (2027) | Verified Freehold & RERA Parcels | The HOLR`;
+  const description = `Explore verified residential plots, commercial land, and clear-title investments in ${canonical.name}. View plot sizes, connectivity, and registry support by The House of Luxmi & Raadha.`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: pageUrl,
+    },
+    openGraph: {
+      url: pageUrl,
+      title,
+      description,
+      siteName: BRAND.brandName,
+      type: "website",
+      locale: "en_IN",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${canonical.name}, ${canonical.state} Plots & Land — ${BRAND.brandName}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export default async function DestinationPage({
   params,
@@ -40,15 +105,52 @@ export default async function DestinationPage({
     ? canonical.heroCaption
     : research?.conceptualVisualCaption || canonical.heroCaption;
 
+  const pageUrl = absoluteUrl(`/destinations/${canonical.slug}`);
+  const faqs = buildDestinationFaqs(canonical, matchingParcels.length);
+
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: "Destinations", href: "/destinations" },
+    { label: canonical.name },
+  ];
+
+  const breadcrumbLd = buildBreadcrumbJsonLd([
+    { name: "Home", url: absoluteUrl("/") },
+    { name: "Destinations", url: absoluteUrl("/destinations") },
+    { name: canonical.name, url: pageUrl },
+  ]);
+
+  const listingLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: `${canonical.name} Plots & Land (2027) | ${BRAND.brandName}`,
+    description: `Explore verified residential plots, commercial land, and clear-title investments in ${canonical.name}, ${canonical.state}.`,
+    url: pageUrl,
+    image: absoluteUrl(visualSrc || "/media/hero-sunrise-river-land-poster.jpg"),
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: canonical.name,
+      addressRegion: canonical.state,
+      addressCountry: "IN",
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: canonical.latitude,
+      longitude: canonical.longitude,
+    },
+    seller: {
+      "@type": "RealEstateAgent",
+      name: BRAND.brandName,
+      url: BRAND.siteUrl,
+    },
+  };
+
+  const faqLd = buildFaqJsonLd(faqs);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 pb-20 sm:px-6">
-      <Link
-        href="/land"
-        className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold text-[#4C5851] hover:text-[#172820]"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to Land Catalog
-      </Link>
+      <StructuredData data={[breadcrumbLd, listingLd, faqLd]} />
+      <Breadcrumbs items={breadcrumbItems} />
 
       {/* Editorial Destination Header */}
       <div className="mt-4 grid gap-8 rounded-2xl border border-[#172820]/14 bg-[#FCFAF6] p-6 sm:p-10 lg:grid-cols-12">
@@ -107,6 +209,8 @@ export default async function DestinationPage({
                   src={visualSrc}
                   alt={visualCaption}
                   fill
+                  priority
+                  fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover"
                 />
@@ -399,6 +503,15 @@ export default async function DestinationPage({
           </div>
         )}
       </section>
+
+      {/* Dynamic Destination-Specific FAQs */}
+      <div className="mt-10">
+        <SeoFaqAccordion
+          eyebrow={`${canonical.name}, ${canonical.state} · Buyer FAQ`}
+          heading={`Frequently Asked Questions About Plots & Land in ${canonical.name}`}
+          faqs={faqs}
+        />
+      </div>
     </div>
   );
 }

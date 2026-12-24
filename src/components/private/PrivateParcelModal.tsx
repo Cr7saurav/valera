@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import { Compass, Layers, ShieldAlert, ShieldCheck, WifiOff } from "lucide-react";
 import type { EvaluatedPrivateCandidate } from "@/lib/privateRanking";
@@ -123,14 +124,18 @@ export function PrivateParcelModal({
         ) : viewMode === "2d_plan" ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="overflow-hidden rounded-xl border border-[#111815]/12 bg-[#F6F5F1]">
-              <img
-                src={
-                  property.floorPlans?.[0]?.layoutImageUrl ||
-                  "/images/floorplan-3bhk.jpg"
-                }
-                alt={`2D floor plan reference for ${property.title}`}
-                className="h-56 w-full object-cover"
-              />
+              <div className="relative h-56 w-full">
+                <Image
+                  src={
+                    property.floorPlans?.[0]?.layoutImageUrl ||
+                    "/images/floorplan-3bhk.jpg"
+                  }
+                  alt={`2D floor plan reference for ${property.title}`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
               <div className="p-3 text-[11px] text-[#4A5A53]">
                 <strong>2D Reference Plan:</strong> {candidate.unitLabel} ({candidate.unitArea}). Verify RERA-sanctioned carpet blueprint during live walkthrough.
               </div>

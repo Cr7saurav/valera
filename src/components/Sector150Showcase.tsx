@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -222,11 +223,13 @@ export function Sector150Showcase({ projects }: Sector150ShowcaseProps) {
               ))}
             </div>
 
-            <div className="media-overlay relative overflow-hidden rounded-2xl border border-white/10">
-              <img
+            <div className="media-overlay relative h-72 overflow-hidden rounded-2xl border border-white/10 sm:h-80">
+              <Image
                 src={visualMap[visualMode].src}
                 alt={visualMap[visualMode].caption}
-                className="h-72 w-full object-cover sm:h-80"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
               <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between text-xs text-white">

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -68,10 +69,12 @@ export function PropertyCard({
       } ${onSelect ? "cursor-pointer" : ""}`}
     >
       <div className="media-overlay relative h-44 w-full overflow-hidden bg-[#060D0A]">
-        <img
+        <Image
           src={property.imageUrl}
           alt={property.title}
-          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+          fill
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          className="object-cover transition duration-700 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A1411] via-black/20 to-black/40" />
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -12,8 +13,42 @@ import { VisitOrInterestForm } from "@/components/VisitOrInterestForm";
 import { listPublishedDestinations, listPublishedProperties } from "@/lib/db";
 import { formatInrFull } from "@/lib/format";
 import { evaluateStrictRoiContract } from "@/lib/roiLabStrict";
+import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: `${BRAND.brandName} | Jewar Airport, Noida Expressway, Bihar & Uttarakhand Plots`,
+  description:
+    "Discover verified residential plots, commercial land, and clear-title farmland across Jewar Airport, Noida Expressway, Munger Bihar, and Uttarakhand with The House of Luxmi & Raadha.",
+  alternates: {
+    canonical: BRAND.siteUrl,
+  },
+  openGraph: {
+    url: BRAND.siteUrl,
+    title: `${BRAND.brandName} — Verified Plots & Land Across India`,
+    description:
+      "Verified freehold & RERA plots in Noida, Jewar, Bihar & Uttarakhand with transparent road-width, registry & break-even arithmetic.",
+    siteName: BRAND.brandName,
+    type: "website",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/media/hero-sunrise-river-land-poster.jpg",
+        width: 1200,
+        height: 630,
+        alt: `${BRAND.brandName} — Land. Love. Legacy.`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${BRAND.brandName} | Land. Love. Legacy.`,
+    description:
+      "Explore verified freehold plots, farmland & Noida Expressway commercial land with transparent holding-cost math.",
+    images: ["/media/hero-sunrise-river-land-poster.jpg"],
+  },
+};
 
 export default function HomePage() {
   const properties = listPublishedProperties();

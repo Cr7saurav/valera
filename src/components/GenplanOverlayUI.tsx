@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowDown,
@@ -391,7 +392,7 @@ export function GenplanAerialRouteOverlay({
                   <div className="w-[175px] overflow-hidden rounded-[14px] border border-white/15 bg-[#0C0E12]/92 shadow-2xl backdrop-blur-xl">
                     {pin.imageUrl && (
                       <div className="relative h-20 w-full overflow-hidden bg-zinc-900">
-                        <img src={pin.imageUrl} alt={pin.name} className="h-full w-full object-cover" />
+                        <Image src={pin.imageUrl} alt={pin.name} fill sizes="175px" className="object-cover" />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0C0E12] via-transparent to-transparent" />
                       </div>
                     )}

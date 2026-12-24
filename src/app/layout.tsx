@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ValeraMotionProvider } from "@/components/MotionPrimitives";
 import { HouseConciergeWidget } from "@/components/HouseConciergeWidget";
+import { StructuredData } from "@/components/StructuredData";
 import { BRAND } from "@/lib/brand";
 
 const sans = Plus_Jakarta_Sans({
@@ -22,42 +23,76 @@ const serif = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.siteUrl),
-  title: `${BRAND.brandName} | Find land for the life you have in mind`,
+  title: `${BRAND.brandName} | Verified Plots & Land Across Noida, Jewar, Bihar & Uttarakhand`,
   description:
-    "Explore residential plots, farmland, and Noida Sector 150 commercial opportunities. Rooted in Munger, Bihar, with clear cash-needed and break-even numbers before you plan a visit.",
+    "Explore verified freehold plots, RERA parcels, farmland, and Noida Expressway commercial land by The House of Luxmi & Raadha. Transparent registry, road-width & ROI checks before you visit.",
+  alternates: {
+    canonical: BRAND.siteUrl,
+  },
   manifest: "/manifest.json",
   openGraph: {
     url: BRAND.siteUrl,
     title: `${BRAND.brandName} — ${BRAND.tagline}`,
     description:
-      "Rooted in Munger, Bihar. Explore residential plots, farmland, and commercial land with clear hold-cost and break-even arithmetic.",
+      "Verified residential plots, farmland, Jewar Airport plots, Noida Expressway land & Uttarakhand freehold parcels with clear hold-cost and break-even arithmetic.",
     siteName: BRAND.brandName,
     type: "website",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/media/hero-sunrise-river-land-poster.jpg",
+        width: 1200,
+        height: 630,
+        alt: `${BRAND.brandName} — Verified Land & Legacy Holdings`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${BRAND.brandName} | Land. Love. Legacy.`,
     description: BRAND.quote,
+    images: ["/media/hero-sunrise-river-land-poster.jpg"],
   },
 };
 
-const ORGANIZATION_LD = {
+const REAL_ESTATE_AGENT_LD = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  "@type": ["RealEstateAgent", "LocalBusiness"],
   name: BRAND.brandName,
-  alternateName: BRAND.shortName,
-  url: BRAND.siteUrl,
+  alternateName: ["The HOLR", BRAND.shortName],
   legalName: BRAND.legalName,
+  url: BRAND.siteUrl,
+  image: `${BRAND.siteUrl.replace(/\/$/, "")}/media/hero-sunrise-river-land-poster.jpg`,
   description: `${BRAND.descriptor}. ${BRAND.quote}`,
   slogan: BRAND.tagline,
+  email: BRAND.advisoryEmail,
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Sector 144, Noida–Greater Noida Expressway",
+    streetAddress: "AG-51, Sector 144",
     addressLocality: "Noida",
     addressRegion: "UP",
     postalCode: "201306",
     addressCountry: "IN",
   },
+  areaServed: [
+    "Noida",
+    "Jewar",
+    "Yamuna Expressway",
+    "Gurugram",
+    "Garhmukteshwar",
+    "Vrindavan",
+    "Bihar",
+    "Munger",
+    "Gaya Ji",
+    "Bodh Gaya",
+    "Uttarakhand",
+    "Dehradun",
+    "Rishikesh",
+    "Haridwar",
+    "Jim Corbett",
+    "Panchkula",
+    "Goa",
+  ],
 };
 
 export default function RootLayout({
@@ -68,10 +103,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="light" className={`${sans.variable} ${serif.variable}`}>
       <body className="relative min-h-screen bg-[#F7F3EA] text-[#172820] antialiased">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_LD) }}
-        />
+        <StructuredData data={REAL_ESTATE_AGENT_LD} />
         <ThemeProvider>
           <ValeraMotionProvider>
             <div className="relative z-10 flex min-h-screen flex-col">

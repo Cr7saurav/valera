@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import {
   LayoutPanelLeft,
@@ -123,11 +124,13 @@ export function FloorPlanExplorer({
             ))}
           </div>
 
-          <div className="media-overlay relative overflow-hidden rounded-2xl border border-white/10 bg-[#050A08]">
-            <img
+          <div className="media-overlay relative h-64 overflow-hidden rounded-2xl border border-white/10 bg-[#050A08] sm:h-80">
+            <Image
               src={displayImageUrl}
               alt={`${projectTitle} - ${viewBadge}`}
-              className="h-64 w-full object-cover sm:h-80"
+              fill
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
             <div className="absolute top-3 left-3 rounded-full border border-[#D9B664]/45 bg-black/70 px-3 py-1 text-[11px] font-semibold text-[#E6CA82] backdrop-blur-md">

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -28,9 +30,56 @@ import { EmiBankComparison } from "@/components/EmiBankComparison";
 import { FloorPlanExplorer } from "@/components/FloorPlanExplorer";
 import { PropertyActionBar } from "@/components/PropertyActionBar";
 import { PropertyCard } from "@/components/PropertyCard";
+import { BRAND } from "@/lib/brand";
+import { absoluteUrl, inferTitleType } from "@/lib/seo";
 import { Property3DExplorer } from "@/components/Property3DExplorer";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const db = getDb();
+  const row = db
+    .prepare("SELECT * FROM properties WHERE slug = ?")
+    .get(slug) as Record<string, unknown> | undefined;
+
+  if (!row) {
+    return { title: "Property Not Found | The HOLR" };
+  }
+
+  const property = mapPropertyRow(row);
+  const titleType = inferTitleType(property);
+  const canonicalUrl = absoluteUrl(`/property/${property.slug}`);
+  const title = `${property.title} – Plots in ${property.microMarket}, ${property.city} (${property.areaDisplay}) | The HOLR`;
+  const description = `Buy verified ${titleType} plots at ${property.title} in ${property.microMarket}, ${property.city}. Available sizes: ${property.areaDisplay}. Book a site visit with The HOLR.`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      url: canonicalUrl,
+      title,
+      description,
+      siteName: BRAND.brandName,
+      type: "website",
+      locale: "en_IN",
+      images: [{ url: property.imageUrl, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [property.imageUrl],
+    },
+  };
+}
 
 export default async function PropertyDetailPage({
   params,
@@ -149,10 +198,14 @@ export default async function PropertyDetailPage({
       <div className="mt-4 grid gap-6 lg:grid-cols-12">
         <div className="valera-surface overflow-hidden rounded-3xl lg:col-span-7">
           <div className="media-overlay relative h-64 w-full sm:h-80">
-            <img
+            <Image
               src={property.imageUrl}
-              alt={property.title}
-              className="h-full w-full object-cover"
+              alt={`${property.title} — ${property.microMarket}, ${property.city}`}
+              fill
+              priority
+              fetchPriority="high"
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0A1411] via-black/15 to-black/30" />
             <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">

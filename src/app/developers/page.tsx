@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Award, Building2, Compass, ShieldCheck } from "lucide-react";
 import { DeveloperShowcase } from "@/components/DeveloperShowcase";
@@ -21,10 +22,14 @@ export default async function DevelopersPage({
     <div className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 md:pb-14">
       {/* Billion-Dollar Institutional Header */}
       <div className="media-overlay relative overflow-hidden rounded-3xl border border-[#D9B664]/35 bg-[#07110E] p-6 shadow-2xl sm:p-10">
-        <img
+        <Image
           src="/images/hero-bg.jpg"
           alt="The House of Luxmi & Raadha — Tier-1 Developers & Corridor Architecture"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-28"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="(max-width: 1280px) 100vw, 1280px"
+          className="pointer-events-none object-cover object-center opacity-28"
         />
         <div
           aria-hidden="true"
